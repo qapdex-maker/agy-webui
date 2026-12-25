@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Antigravity Studio",
+    "slug": "antigravity-studio-webui",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
+  }
+}

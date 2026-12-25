@@ -1,0 +1,107 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -euo pipefail
+
+SCRIPT_PATH="${BASH_SOURCE[0]}"
+while [[ -L "$SCRIPT_PATH" ]]; do
+  LINK_DIR="$(cd -P "$(dirname "$SCRIPT_PATH")" && pwd)"
+  SCRIPT_PATH="$(readlink "$SCRIPT_PATH")"
+  [[ "$SCRIPT_PATH" != /* ]] && SCRIPT_PATH="$LINK_DIR/$SCRIPT_PATH"
+done
+BIN_DIR="$(cd -P "$(dirname "$SCRIPT_PATH")" && pwd)"
+WEBUI_DIR="$(cd -P "$BIN_DIR/.." && pwd)"
+
+WORKSPACE_DIR="${ANTIGRAVITY_WORKSPACE:-$PWD}"
+PORT="${PORT:-4310}"
+LAN_MODE=0
+REBUILD=0
+NO_BUILD=0
+
+print_help() {
+  cat <<'EOF'
+agy-webui — Startet Antigravity Studio WebUI für dein aktuelles Projekt
+
+Aufruf:
+  agy-webui [Optionen]
+
+Optionen:
+  --lan               Bindet an 0.0.0.0 und zeigt QR-Code für Handy/Tablet/Laptop im WLAN
+  --port <1024-65535> Port für die Bridge (Standard: 4310)
+  --workspace <pfad>  Ziel-Workspace (Standard: aktuelles Verzeichnis)
+  --rebuild           Expo Web-Bundle (dist/) vor dem Start neu bauen
+  --no-build          Keinen automatischen Export starten, falls dist/ fehlt
+  -h, --help          Diese Hilfe anzeigen
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --lan)
+      LAN_MODE=1
+      shift
+      ;;
+    --port)
+      if [[ $# -lt 2 ]]; then
+        echo "Fehler: --port benötigt eine Portnummer." >&2
+        exit 1
+      fi
+      PORT="$2"
+      shift 2
+      ;;
+    --workspace)
+      if [[ $# -lt 2 ]]; then
+        echo "Fehler: --workspace benötigt einen Pfad." >&2
+        exit 1
+      fi
+      WORKSPACE_DIR="$2"
+      shift 2
+      ;;
+    --rebuild)
+      REBUILD=1
+      shift
+      ;;
+    --no-build)
+      NO_BUILD=1
+      shift
+      ;;
+    -h|--help)
+      print_help
+      exit 0
+      ;;
+    *)
+      echo "Unbekannte Option: $1" >&2
+      print_help >&2
+      exit 1
+      ;;
+  esac
+done
+
+# Validate numeric port strictly before arithmetic/range comparison (AGENTS.md)
+if [[ ! "$PORT" =~ ^[0-9]+$ ]]; then
+  echo "Fehler: Ungültiger Port '$PORT' (nur Ziffern erlaubt)." >&2
+  exit 1
+fi
+if (( PORT < 1024 || PORT > 65535 )); then
+  echo "Fehler: Port muss zwischen 1024 und 65535 liegen." >&2
+  exit 1
+fi
+
+if [[ ! -d "$WORKSPACE_DIR" ]]; then
+  echo "Fehler: Workspace-Verzeichnis existiert nicht: $WORKSPACE_DIR" >&2
+  exit 1
+fi
+WORKSPACE_DIR="$(cd -P "$WORKSPACE_DIR" && pwd)"
+
+if [[ "$REBUILD" -eq 1 || ( "$NO_BUILD" -eq 0 && ! -f "$WEBUI_DIR/dist/index.html" ) ]]; then
+  echo "Baue Expo WebUI Bundle..."
+  (cd "$WEBUI_DIR" && node ./node_modules/expo/bin/cli export --platform web)
+fi
+
+export ANTIGRAVITY_WORKSPACE="$WORKSPACE_DIR"
+export PORT="$PORT"
+
+NODE_ARGS=("$WEBUI_DIR/server/index.mjs" "--port" "$PORT")
+if [[ "$LAN_MODE" -eq 1 ]]; then
+  NODE_ARGS+=("--lan")
+fi
+
+exec node "${NODE_ARGS[@]}"

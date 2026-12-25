@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity EXPO Pilot</title>
+  <style>
+    :root {
+      --bg: #f8fafd;
+      --card: #ffffff;
+      --ink: #1f1f1f;
+      --muted: #5f6368;
+      --blue: #1a73e8;
+      --blue-soft: #e8f0fe;
+      --teal: #00897b;
+      --border: #e0e3eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Google Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #e8f0fe, var(--bg) 55%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 12px 36px rgba(26, 115, 232, 0.08);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+    h1 { margin: 16px 0 8px; font-size: 24px; letter-spacing: -0.02em; }
+    p { margin: 0 0 20px; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .metric {
+      background: #f4f7fc;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .metric small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .metric strong { font-size: 18px; color: var(--ink); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .primary { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25); }
+    .secondary { background: #eef3fd; color: var(--blue); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="pill"><span class="dot"></span> EXPO Live Viewport • Gemini 4 Hydrogen</span>
+    <h1>Antigravity Pilot Canvas</h1>
+    <p>
+      Diese Demo-App läuft live im rechten <strong>EXPO Vorschaufenster</strong>.
+      Bitte Gemini 4 Hydrogen im Chat links, Farben, Layout oder Interaktionen in
+      <code>webui/pilot-demo/index.html</code> anzupassen — das Panel aktualisiert sich automatisch.
+    </p>
+    <div class="metrics">
+      <div class="metric"><small>Runtime</small><strong>Expo Web</strong></div>
+      <div class="metric"><small>Bridge</small><strong>NDJSON</strong></div>
+      <div class="metric"><small>Latency</small><strong id="latency">~12 ms</strong></div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="pingDemo()">Interaktion testen</button>
+      <button class="secondary" onclick="toggleAccent()">Akzent wechseln</button>
+    </div>
+  </main>
+  <script>
+    let count = 0;
+    const accents = ['#1a73e8', '#00897b', '#7b1fa2', '#e37400'];
+    function pingDemo() {
+      count += 1;
+      document.getElementById('latency').textContent = `Click #${count}`;
+    }
+    function toggleAccent() {
+      const next = accents[count % accents.length];
+      count += 1;
+      document.documentElement.style.setProperty('--blue', next);
+    }
+  </script>
+</body>
+</html>

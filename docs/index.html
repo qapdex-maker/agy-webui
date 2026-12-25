@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Studio WebUI (agy-webui) — Handbuch & Präsentation</title>
+  <style>
+    :root {
+      --bg: #f8fafd;
+      --surface: #ffffff;
+      --surface-alt: #f1f5fb;
+      --border: #dce3ef;
+      --ink: #1f1f1f;
+      --muted: #5f6368;
+      --blue: #1a73e8;
+      --blue-soft: #e8f0fe;
+      --teal: #00796b;
+      --teal-soft: #e0f2f1;
+      --amber: #b06000;
+      --amber-soft: #fef7e0;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --shadow: 0 8px 28px rgba(26, 115, 232, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-alt: #1c232d;
+      --border: #2c3543;
+      --ink: #e6edf3;
+      --muted: #9aa5b4;
+      --blue: #8ab4f8;
+      --blue-soft: #1b2b44;
+      --teal: #80cbc4;
+      --teal-soft: #132d2b;
+      --amber: #fdd663;
+      --amber-soft: #332914;
+      --code-bg: #090c10;
+      --code-ink: #e6edf3;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Google Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      height: 34px;
+      min-width: 210px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 0 14px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--blue); }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    [data-theme="dark"] .btn.primary { color: #081c3a; }
+
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 24px;
+      padding: 24px 20px 64px;
+    }
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static !important; }
+    }
+    .sidebar {
+      position: sticky;
+      top: 72px;
+      align-self: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .nav-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 6px 8px 10px;
+    }
+    .nav-link {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 {
+      margin: 10px 0 8px;
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: -0.02em;
+    }
+    .hero p { margin: 0 0 18px; color: var(--muted); max-width: 72ch; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .stat-card small { display: block; color: var(--muted); font-size: 11px; }
+    .stat-card strong { font-size: 14px; }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section h3 { margin: 18px 0 8px; font-size: 16px; color: var(--blue); }
+
+    .callout {
+      border-left: 4px solid var(--blue);
+      background: var(--blue-soft);
+      border-radius: 0 12px 12px 0;
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-size: 13.5px;
+    }
+    .callout.tip { border-color: var(--teal); background: var(--teal-soft); }
+    .callout.warn { border-color: var(--amber); background: var(--amber-soft); }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    .steps { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+    .steps li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      align-items: start;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+    [data-theme="dark"] .step-num { color: #081c3a; }
+
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 10px 0;
+      overflow-x: auto;
+      font-size: 13px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .pane-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .pane-card {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .pane-card h4 { margin: 0 0 6px; font-size: 14px; color: var(--blue); }
+    .pane-card p, .pane-card ul { margin: 0; font-size: 13px; color: var(--muted); padding-left: 16px; }
+
+    /* Presentation Deck Overlay */
+    .deck-view {
+      display: none;
+      max-width: 1040px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+    }
+    .deck-view.active { display: block; }
+    .layout.hidden { display: none; }
+    .slide-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      min-height: 460px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .slide-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      text-transform: uppercase;
+    }
+    .slide-title { font-size: clamp(24px, 3.2vw, 36px); margin: 6px 0 12px; line-height: 1.2; }
+    .slide-body { font-size: 16px; color: var(--muted); }
+    .slide-body ul { margin: 12px 0; padding-left: 20px; display: grid; gap: 8px; }
+    .slide-body li strong { color: var(--ink); }
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      transition: width 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Antigravity Studio WebUI</span>
+      <span class="pill">agy-webui Handbuch</span>
+    </div>
+    <div class="topbar-actions">
+      <input id="docSearch" class="search-input" type="search" placeholder="Im Handbuch filtern…" />
+      <button id="modeManual" class="btn primary" onclick="setMode('manual')">Handbuch</button>
+      <button id="modeDeck" class="btn" onclick="setMode('deck')">Präsentation (8 Folien)</button>
+      <button class="btn" onclick="toggleTheme()">Hell / Dunkel</button>
+    </div>
+  </header>
+
+  <main id="manualLayout" class="layout">
+    <aside class="sidebar">
+      <div class="nav-title">INHALTSVERZEICHNIS</div>
+      <a class="nav-link" href="#quickstart">1. Schnellstart</a>
+      <a class="nav-link" href="#architecture">2. Architektur</a>
+      <a class="nav-link" href="#workspace-ui">3. Benutzeroberfläche</a>
+      <a class="nav-link" href="#howto">4. Schritt-für-Schritt (How-To)</a>
+      <a class="nav-link" href="#commands">5. Befehle & Shortcuts</a>
+      <a class="nav-link" href="#lan-security">6. LAN-QR & Sicherheit</a>
+      <a class="nav-link" href="#api-ref">7. HTTP/SSE-API</a>
+      <a class="nav-link" href="#troubleshooting">8. Fehlerbehebung</a>
+    </aside>
+
+    <div class="content">
+      <section class="hero doc-section">
+        <span class="pill">Dokumentation im Microsoft- &amp; Google-Stil</span>
+        <h1>Antigravity Studio WebUI (<code>agy-webui</code>)</h1>
+        <p>
+          Steuern Sie die Antigravity CLI (<code>agy</code>) über eine schnelle, lokal gehostete
+          <strong>Expo (React Native Web)</strong>-Oberfläche mit Live-NDJSON-Streaming, Konversations-Resume,
+          Turn-Diff-Zeitleiste, Mermaid-Rendering und EXPO-Vorschaufenster.
+        </p>
+        <div class="hero-grid">
+          <div class="stat-card"><small>Frontend</small><strong>Expo (React Native Web)</strong></div>
+          <div class="stat-card"><small>Bridge</small><strong>Node.js 24 • NDJSON &amp; SSE</strong></div>
+          <div class="stat-card"><small>CLI-Befehl</small><strong>agy-webui [--lan]</strong></div>
+          <div class="stat-card"><small>Schutz</small><strong>Einmal-Token + Pfadschutz</strong></div>
+        </div>
+      </section>
+
+      <section id="quickstart" class="section doc-section">
+        <h2>1. Schnellstart: In 30 Sekunden einsatzbereit</h2>
+        <p>Mit dem installierten Kommando <code>agy-webui</code> starten Sie die WebUI direkt in Ihrem aktuellen Projektordner.</p>
+        <ol class="steps">
+          <li><span class="step-num">1</span><div>Wechseln Sie in Termux in das gewünschte Projektverzeichnis und starten Sie die Bridge:
+            <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">Kopieren</button><pre>agy-webui</pre></div>
+          </div></li>
+          <li><span class="step-num">2</span><div>Öffnen Sie die im Terminal gedruckte <strong>Local URL</strong> inklusive <code>?token=...</code> im Browser.</div></li>
+          <li><span class="step-num">3</span><div>Stellen Sie im mittleren Chat-Feld Ihre erste Aufgabe – Werkzeuge, Token-Verbrauch und Datei-Vorschauen aktualisieren sich live.</div></li>
+          <li><span class="step-num">4</span><div>Beenden Sie den Server jederzeit sauber mit <strong><code>CTRL+C</code></strong>.</div></li>
+        </ol>
+        <div class="callout tip">
+          <strong>Tipp — Direkt im EXPO-Viewport lesen</strong>
+          Geben Sie im Tab <code>EXPO</code> einfach <code>webui/docs/index.html</code> ein, um dieses Handbuch und die Präsentation direkt neben dem Chat anzuzeigen.
+        </div>
+      </section>
+
+      <section id="architecture" class="section doc-section">
+        <h2>2. System-Architektur</h2>
+        <p>Die WebUI trennt Darstellung (Browser) sauber von der Ausführung (Node-24-Bridge + <code>agy</code>):</p>
+        <svg viewBox="0 0 760 175" width="100%" style="background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:8px;">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/>
+            </marker>
+          </defs>
+          <rect x="20" y="55" width="165" height="62" rx="12" fill="var(--surface)" stroke="#1a73e8" stroke-width="1.8"/>
+          <text x="102" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Expo WebUI</text>
+          <text x="102" y="100" text-anchor="middle" font-size="11" fill="var(--muted)">3-Pane Studio (Browser)</text>
+
+          <rect x="275" y="45" width="195" height="82" rx="12" fill="var(--surface)" stroke="#00796b" stroke-width="1.8"/>
+          <text x="372" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Node 24 Bridge</text>
+          <text x="372" y="93" text-anchor="middle" font-size="11" fill="var(--muted)">REST • SSE • Token-Auth</text>
+          <text x="372" y="110" text-anchor="middle" font-size="11" fill="var(--muted)">Preview-Proxy &amp; Watcher</text>
+
+          <rect x="555" y="18" width="185" height="46" rx="10" fill="var(--surface)" stroke="#1a73e8" stroke-width="1.4"/>
+          <text x="647" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">agy (stream-json)</text>
+
+          <rect x="555" y="72" width="185" height="40" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.4"/>
+          <text x="647" y="96" text-anchor="middle" font-size="11.5" fill="var(--ink)">ConversationService / DB</text>
+
+          <rect x="555" y="120" width="185" height="40" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.4"/>
+          <text x="647" y="144" text-anchor="middle" font-size="11.5" fill="var(--ink)">Workspace • Git • Brain</text>
+
+          <line x1="185" y1="86" x2="273" y2="86" stroke="#1a73e8" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <line x1="470" y1="68" x2="553" y2="42" stroke="#1a73e8" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="470" y1="88" x2="553" y2="92" stroke="#1a73e8" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="470" y1="108" x2="553" y2="140" stroke="#1a73e8" stroke-width="1.5" marker-end="url(#arrow)"/>
+        </svg>
+      </section>
+
+      <section id="workspace-ui" class="section doc-section">
+        <h2>3. Die 3-Pane-Benutzeroberfläche</h2>
+        <div class="pane-grid">
+          <div class="pane-card">
+            <h4>Links: Mission Control</h4>
+            <ul>
+              <li><strong>+ Neu:</strong> Neue Session starten</li>
+              <li><strong>Verlauf:</strong> Suche, aktive Sessions, <em>Resume</em> früherer Gespräche &amp; Pin</li>
+              <li><strong>Dateien:</strong> Projektbaum mit Direkt-Vorschau</li>
+            </ul>
+          </div>
+          <div class="pane-card">
+            <h4>Mitte: Agentic Stream</h4>
+            <ul>
+              <li><strong>Chips:</strong> Modell, Effort (<code>low</code>–<code>xhigh</code>) &amp; Mode</li>
+              <li><strong>Tool-Pills:</strong> Aufklappbare Parameter &amp; Ausgaben</li>
+              <li><strong>Composer:</strong> Live <code>/</code>- &amp; <code>@</code>-Autocomplete + <code>Stopp</code></li>
+            </ul>
+          </div>
+          <div class="pane-card">
+            <h4>Rechts: EXPO Inspektor</h4>
+            <ul>
+              <li><strong>EXPO:</strong> Live-Viewport (<code>Full</code>/<code>Tab</code>/<code>Phone</code>)</li>
+              <li><strong>Diffs:</strong> Turn-Zeitleiste &amp; Unified-Diffs</li>
+              <li><strong>Artifacts &amp; Graph:</strong> Mermaid-Rendering &amp; Token-Balken</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="howto" class="section doc-section">
+        <h2>4. Schritt-für-Schritt-Anleitungen</h2>
+        <h3>Aufgabe A: Frühere CLI-Konversation im Browser fortsetzen</h3>
+        <ol class="steps">
+          <li><span class="step-num">1</span><div>Wählen Sie links in <strong>Mission Control</strong> den Tab <strong>Verlauf</strong>.</div></li>
+          <li><span class="step-num">2</span><div>Suchen Sie bei Bedarf über das Feld <em>„Verlauf durchsuchen…“</em> nach Titel oder ID.</div></li>
+          <li><span class="step-num">3</span><div>Klicken Sie auf die gewünschte Konversation. Vergangene Turns werden aus <code>transcript.jsonl</code> geladen; jede weitere Nachricht setzt die Session über <code>--conversation</code> fort.</div></li>
+        </ol>
+
+        <h3>Aufgabe B: Live-Webseite entwickeln &amp; sofort prüfen</h3>
+        <ol class="steps">
+          <li><span class="step-num">1</span><div>Öffnen Sie rechts den Tab <strong>EXPO</strong> und tragen Sie z. B. <code>webui/pilot-demo/index.html</code> ein.</div></li>
+          <li><span class="step-num">2</span><div>Schalten Sie bei Bedarf zwischen <code>Full</code>, <code>Tab</code> und <code>Phone</code> um.</div></li>
+          <li><span class="step-num">3</span><div>Referenzieren Sie die Datei im Chat per <code>@webui/pilot-demo/index.html</code> — jede Speicherung lädt den Viewport automatisch neu.</div></li>
+        </ol>
+
+        <h3>Aufgabe C: Turn-Änderungen &amp; Token-Effizienz prüfen</h3>
+        <ol class="steps">
+          <li><span class="step-num">1</span><div>Öffnen Sie rechts <strong>Diffs</strong> und klicken Sie oben auf <strong>Turn #1</strong>, <strong>Turn #2</strong> oder <strong>Live Tree</strong>, um die Snapshots zu vergleichen.</div></li>
+          <li><span class="step-num">2</span><div>Wechseln Sie in <strong>Graph</strong>, um <strong>Cache-Hit %</strong>, Thinking-Tokens und delegierte Subagenten als Flowchart zu sehen.</div></li>
+        </ol>
+      </section>
+
+      <section id="commands" class="section doc-section">
+        <h2>5. CLI-Optionen, Slash-Commands &amp; Tastatur</h2>
+        <table>
+          <thead><tr><th>Befehl / Option</th><th>Ebene</th><th>Funktion</th></tr></thead>
+          <tbody>
+            <tr><td><code>agy-webui --lan</code></td><td>CLI</td><td>Im WLAN freigeben + Terminal-QR-Code erzeugen</td></tr>
+            <tr><td><code>agy-webui --port 4320</code></td><td>CLI</td><td>Alternativen Port verwenden (1024–65535)</td></tr>
+            <tr><td><code>agy-webui --workspace /pfad</code></td><td>CLI</td><td>Anderes Projektverzeichnis laden</td></tr>
+            <tr><td><code>agy-webui --rebuild</code></td><td>CLI</td><td>Expo Web-Bundle (<code>dist/</code>) vor Start neu bauen</td></tr>
+            <tr><td><code>agy-webui --no-build</code></td><td>CLI</td><td>Automatischen Build überspringen, falls <code>dist/</code> fehlt</td></tr>
+            <tr><td><code>/plan</code>, <code>/grill-me</code>, <code>/goal</code>, <code>/compact</code>, <code>/btw</code></td><td>Composer</td><td>Werden als Agent-Prompts an <code>agy</code> übergeben</td></tr>
+            <tr><td><code>/effort &lt;level&gt;</code>, <code>/model &lt;id&gt;</code>, <code>/diff</code>, <code>/clear</code></td><td>Composer</td><td>Steuern UI, Modellwahl oder neue Session direkt lokal</td></tr>
+            <tr><td><code>↑ / ↓ / Tab / Esc</code></td><td>Composer</td><td>Navigation und Übernahme im <code>/</code>- und <code>@</code>-Menü</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="lan-security" class="section doc-section">
+        <h2>6. LAN-Pairing &amp; Sicherheitsmodell</h2>
+        <div class="callout warn">
+          <strong>Wichtig für den LAN-Betrieb</strong>
+          <code>agy-webui --lan</code> bindet unverschlüsselt über HTTP an <code>0.0.0.0</code>. Nutzen Sie diesen Modus nur in vertrauenswürdigen privaten WLAN-Netzen und teilen Sie die Token-URL nicht mit Dritten.
+        </div>
+        <ol class="steps">
+          <li><span class="step-num">1</span><div>Starten Sie <code>agy-webui --lan</code> in Termux und scannen Sie den Terminal-QR-Code mit Kamera oder Laptop.</div></li>
+          <li><span class="step-num">2</span><div>Alternativ klicken Sie in einer laufenden Session oben auf <strong>QR / LAN</strong>, um den QR-Code anzuzeigen oder die Token-URL zu kopieren.</div></li>
+          <li><span class="step-num">3</span><div>Alle Datei-Endpunkte prüfen reale Pfade gegen das Workspace-Root und blockieren Ausbrüche mit <code>HTTP 403</code>.</div></li>
+        </ol>
+      </section>
+
+      <section id="api-ref" class="section doc-section">
+        <h2>7. HTTP/SSE-Endpunkte im Überblick</h2>
+        <table>
+          <thead><tr><th>Endpunkt</th><th>Zweck</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /api/health</code> &amp; <code>GET /api/pairing</code></td><td>Systemstatus, Modelle, Slash-Commands &amp; QR-Pairing-Daten</td></tr>
+            <tr><td><code>GET /api/events</code></td><td>SSE-Livestream für Agent-Schritte, Token-Usage &amp; Dateiänderungen</td></tr>
+            <tr><td><code>GET/POST /api/sessions</code>, <code>GET /:id</code>, <code>POST /:id/message</code> &amp; <code>/stop</code></td><td>Session-Steuerung über persistente NDJSON-Pipes</td></tr>
+            <tr><td><code>GET /api/conversations</code>, <code>/:id/transcript</code> &amp; <code>POST /:id/update</code></td><td>Verlauf aus <code>ConversationService</code> / SQLite, <code>transcript.jsonl</code> &amp; Annotationen</td></tr>
+            <tr><td><code>GET /api/files/search?q=...</code> &amp; <code>/api/diff</code></td><td><code>@</code>-Dateisuche und Git-Diff-Summary</td></tr>
+            <tr><td><code>GET /preview/workspace/*</code> &amp; <code>/preview/local/:port/*</code></td><td>Sichere Workspace-Vorschau und lokaler Dev-Server-Proxy</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="troubleshooting" class="section doc-section">
+        <h2>8. Fehlerbehebung</h2>
+        <table>
+          <thead><tr><th>Problem</th><th>Lösung</th></tr></thead>
+          <tbody>
+            <tr><td><code>401 Unauthorized</code> im Browser</td><td>URL immer vollständig inklusive <code>/?token=...</code> öffnen, damit das Session-Cookie gesetzt wird.</td></tr>
+            <tr><td>Alte UI-Änderungen nicht sichtbar</td><td><code>agy-webui --rebuild</code> ausführen, um <code>webui/dist/</code> zu aktualisieren.</td></tr>
+            <tr><td>Port bereits belegt</td><td><code>agy-webui --port 4320</code> wählen oder alte Bridge mit <code>pkill -f "webui/server/index.mjs"</code> stoppen.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <section id="deckView" class="deck-view">
+    <div class="slide-stage">
+      <div>
+        <div class="slide-kicker" id="slideKicker"></div>
+        <h2 class="slide-title" id="slideTitle"></h2>
+        <div class="slide-body" id="slideBody"></div>
+      </div>
+      <div class="slide-footer">
+        <button class="btn" onclick="prevSlide()">← Zurück</button>
+        <div class="progress-track"><div id="slideProgress" class="progress-fill"></div></div>
+        <span id="slideCounter" style="font-size:12px;font-weight:700;color:var(--muted);"></span>
+        <button class="btn primary" onclick="nextSlide()">Weiter →</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const slides = [
+      {
+        kicker: 'Folie 1 / 8 • Überblick',
+        title: 'Antigravity Studio WebUI (agy-webui)',
+        html: '<p>Die leichtgewichtige, lokal laufende Studio-Oberfläche für die Antigravity CLI auf Termux.</p><ul><li><strong>Expo (React Native Web):</strong> Responsive 3-Pane-Oberfläche für Smartphone, Tablet &amp; Desktop.</li><li><strong>Node.js 24 Bridge:</strong> Ohne externe Server-Abhängigkeiten direkt auf dem Gerät.</li><li><strong>Sofort startklar:</strong> Ein Befehl (<code>agy-webui</code>) in jedem Projektordner.</li></ul>'
+      },
+      {
+        kicker: 'Folie 2 / 8 • Motivation',
+        title: 'Warum eine WebUI zusätzlich zum Terminal?',
+        html: '<p>Das Terminal ist unschlagbar schnell für Einzelbefehle — doch komplexe Agent-Sessions profitieren von paralleler Sichtbarkeit:</p><ul><li><strong>Kein Scroll-Verlust:</strong> Tool-Calls sind kompakte, aufklappbare Pills statt Endlos-Logs.</li><li><strong>Sofortige Vorschau:</strong> HTML-Apps, Diffs, Markdown und Diagramme stehen dauerhaft rechts bereit.</li><li><strong>Mobile-Ergonomie:</strong> Mit <code>100dvh</code>-Layout und Touch-Chips auch direkt auf dem Smartphone bedienbar.</li></ul>'
+      },
+      {
+        kicker: 'Folie 3 / 8 • Architektur',
+        title: 'Warme NDJSON-Pipes statt Prozess-Neustarts',
+        html: '<p>Die Bridge startet <code>agy --input-format stream-json --output-format stream-json</code> und hält die Pipe offen.</p><ul><li><strong>Zero Startup Overhead:</strong> Folge-Turns laufen sofort im bestehenden Kontext weiter.</li><li><strong>Echtzeit-SSE:</strong> <code>step_update</code>, <code>text_delta</code>, <code>tool_info</code> und <code>workspace_changed</code> werden live in die UI gestreamt.</li><li><strong>Sauberer Shutdown:</strong> <code>CTRL+C</code> schließt SSE-Streams, Watcher und Kindprozesse sauber (Fallback-Timeout: 400 ms).</li></ul>'
+      },
+      {
+        kicker: 'Folie 4 / 8 • Mission Control',
+        title: 'Verlauf durchsuchen & nahtlos fortsetzen',
+        html: '<p>Jede frühere Konversation bleibt in Griffweite:</p><ul><li><strong>Hybrid-Quelle:</strong> Kombiniert <code>ConversationService</code> mit der lokalen <code>conversation_summaries.db</code>.</li><li><strong>Transcript-Hydrierung:</strong> Lädt alte Turns direkt aus <code>transcript.jsonl</code> in den Stream.</li><li><strong>1-Klick-Resume:</strong> Setzt Sessions über <code>agy --conversation &lt;id&gt;</code> direkt im Browser fort.</li></ul>'
+      },
+      {
+        kicker: 'Folie 5 / 8 • Composer & Flow',
+        title: 'CLI-Tempo durch Slash- & @-Autocomplete',
+        html: '<p>Alle gewohnten Terminal-Werkzeuge direkt im Web-Composer:</p><ul><li><strong><code>/</code>-Menü:</strong> <code>/plan</code>, <code>/grill-me</code>, <code>/goal</code>, <code>/compact</code>, <code>/effort</code>, <code>/model</code>, <code>/diff</code>, <code>/clear</code>.</li><li><strong><code>@</code>-Dateisuche:</strong> Live-Filter über alle Projektdateien und Ordner.</li><li><strong>Volle Kontrolle:</strong> Modell-, Effort- (<code>low</code>–<code>xhigh</code>) und Mode-Umschaltung per Klick.</li></ul>'
+      },
+      {
+        kicker: 'Folie 6 / 8 • EXPO Inspektor',
+        title: 'Fünf Live-Perspektiven auf dein Projekt',
+        html: '<p>Das rechte Panel passt sich jeder Entwicklungsphase an:</p><ul><li><strong>EXPO Viewport:</strong> Live-App-Vorschau mit Phone/Tablet/Full-Frame &amp; Auto-Reload.</li><li><strong>Turn-Diff-Zeitleiste:</strong> Zeitreise zwischen <code>Live Tree</code> und jedem einzelnen Turn-Snapshot.</li><li><strong>Artifacts &amp; Graph:</strong> Hybrides Mermaid-SVG-Rendering plus Cache-Hit- &amp; Subagenten-Flowchart.</li></ul>'
+      },
+      {
+        kicker: 'Folie 7 / 8 • Termux & LAN',
+        title: 'Vom Smartphone aufs Notebook per QR-Code',
+        html: '<p>Mit <code>agy-webui --lan</code> wird Termux zum mobilen Entwicklungsserver:</p><ul><li><strong>Automatische IP-Erkennung:</strong> Findet <code>wlan0</code> und druckt einen Terminal-QR-Code.</li><li><strong>In-App QR-Modal:</strong> Jederzeit über <code>QR / LAN</code> oben rechts abrufbar.</li><li><strong>Abgesichert:</strong> Einmal-Token, Cookie-Binding und strikte Pfad-Validierung (<code>HTTP 403</code>).</li></ul>'
+      },
+      {
+        kicker: 'Folie 8 / 8 • Startklar',
+        title: 'Jetzt direkt loslegen',
+        html: '<p>Starten Sie in einem beliebigen Repository:</p><div class="code-wrap"><pre>cd ~/mein-projekt\nagy-webui --lan</pre></div><ul><li><strong>Tipp:</strong> Für aktive WebUI-Entwicklung mit Hot-Reload nutzen Sie <code>npm run dev</code> in <code>webui/</code>.</li><li><strong>Zurück zum Nachschlagen:</strong> Oben jederzeit auf <strong>Handbuch</strong> umschalten.</li></ul>'
+      }
+    ];
+
+    let currentSlide = 0;
+
+    function renderSlide() {
+      const s = slides[currentSlide];
+      document.getElementById('slideKicker').textContent = s.kicker;
+      document.getElementById('slideTitle').textContent = s.title;
+      document.getElementById('slideBody').innerHTML = s.html;
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${slides.length}`;
+      document.getElementById('slideProgress').style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % slides.length;
+      renderSlide();
+    }
+
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+      renderSlide();
+    }
+
+    function setMode(mode) {
+      const manual = document.getElementById('manualLayout');
+      const deck = document.getElementById('deckView');
+      const bManual = document.getElementById('modeManual');
+      const bDeck = document.getElementById('modeDeck');
+      if (mode === 'deck') {
+        manual.classList.add('hidden');
+        deck.classList.add('active');
+        bDeck.classList.add('primary');
+        bManual.classList.remove('primary');
+        renderSlide();
+      } else {
+        deck.classList.remove('active');
+        manual.classList.remove('hidden');
+        bManual.classList.add('primary');
+        bDeck.classList.remove('primary');
+      }
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    }
+
+    async function copyCode(btn) {
+      const text = btn.parentElement.querySelector('pre').textContent;
+      if (!navigator.clipboard?.writeText) {
+        btn.textContent = 'Kopieren nicht verfügbar';
+        setTimeout(() => { btn.textContent = 'Kopieren'; }, 1800);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Kopiert ✓';
+      } catch {
+        btn.textContent = 'Kopieren fehlgeschlagen';
+      }
+      setTimeout(() => { btn.textContent = 'Kopieren'; }, 1500);
+    }
+
+    document.getElementById('docSearch').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('.doc-section').forEach((sec) => {
+        sec.style.display = !q || sec.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('deckView').classList.contains('active')) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      if (e.key === 'Escape') { setMode('manual'); }
+    });
+  </script>
+</body>
+</html>
