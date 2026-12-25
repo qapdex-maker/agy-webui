@@ -416,7 +416,7 @@
         </ol>
         <div class="callout tip">
           <strong>Tipp — Direkt im EXPO-Viewport lesen</strong>
-          Geben Sie im Tab <code>EXPO</code> einfach <code>webui/docs/index.html</code> ein, um dieses Handbuch und die Präsentation direkt neben dem Chat anzuzeigen.
+          Geben Sie im Tab <code>EXPO</code> einfach <code>docs/index.html</code> ein, um dieses Handbuch und die Präsentation direkt neben dem Chat anzuzeigen.
         </div>
       </section>
 
@@ -495,9 +495,9 @@
 
         <h3>Aufgabe B: Live-Webseite entwickeln &amp; sofort prüfen</h3>
         <ol class="steps">
-          <li><span class="step-num">1</span><div>Öffnen Sie rechts den Tab <strong>EXPO</strong> und tragen Sie z. B. <code>webui/pilot-demo/index.html</code> ein.</div></li>
+          <li><span class="step-num">1</span><div>Öffnen Sie rechts den Tab <strong>EXPO</strong> und tragen Sie z. B. <code>pilot-demo/index.html</code> ein.</div></li>
           <li><span class="step-num">2</span><div>Schalten Sie bei Bedarf zwischen <code>Full</code>, <code>Tab</code> und <code>Phone</code> um.</div></li>
-          <li><span class="step-num">3</span><div>Referenzieren Sie die Datei im Chat per <code>@webui/pilot-demo/index.html</code> — jede Speicherung lädt den Viewport automatisch neu.</div></li>
+          <li><span class="step-num">3</span><div>Referenzieren Sie die Datei im Chat per <code>@pilot-demo/index.html</code> — jede Speicherung lädt den Viewport automatisch neu.</div></li>
         </ol>
 
         <h3>Aufgabe C: Turn-Änderungen &amp; Token-Effizienz prüfen</h3>
@@ -558,8 +558,8 @@
           <thead><tr><th>Problem</th><th>Lösung</th></tr></thead>
           <tbody>
             <tr><td><code>401 Unauthorized</code> im Browser</td><td>URL immer vollständig inklusive <code>/?token=...</code> öffnen, damit das Session-Cookie gesetzt wird.</td></tr>
-            <tr><td>Alte UI-Änderungen nicht sichtbar</td><td><code>agy-webui --rebuild</code> ausführen, um <code>webui/dist/</code> zu aktualisieren.</td></tr>
-            <tr><td>Port bereits belegt</td><td><code>agy-webui --port 4320</code> wählen oder alte Bridge mit <code>pkill -f "webui/server/index.mjs"</code> stoppen.</td></tr>
+            <tr><td>Alte UI-Änderungen nicht sichtbar</td><td><code>agy-webui --rebuild</code> ausführen, um <code>dist/</code> zu aktualisieren.</td></tr>
+            <tr><td>Port bereits belegt</td><td><code>agy-webui --port 4320</code> wählen oder alte Bridge mit <code>pkill -f "server/index.mjs"</code> stoppen.</td></tr>
           </tbody>
         </table>
       </section>
@@ -622,7 +622,7 @@
       {
         kicker: 'Folie 8 / 8 • Startklar',
         title: 'Jetzt direkt loslegen',
-        html: '<p>Starten Sie in einem beliebigen Repository:</p><div class="code-wrap"><pre>cd ~/mein-projekt\nagy-webui --lan</pre></div><ul><li><strong>Tipp:</strong> Für aktive WebUI-Entwicklung mit Hot-Reload nutzen Sie <code>npm run dev</code> in <code>webui/</code>.</li><li><strong>Zurück zum Nachschlagen:</strong> Oben jederzeit auf <strong>Handbuch</strong> umschalten.</li></ul>'
+        html: '<p>Starten Sie in einem beliebigen Repository:</p><div class="code-wrap"><pre>cd ~/mein-projekt\nagy-webui --lan</pre></div><ul><li><strong>Tipp:</strong> Für aktive WebUI-Entwicklung mit Hot-Reload nutzen Sie <code>npm run dev</code> im Repository-Root.</li><li><strong>Zurück zum Nachschlagen:</strong> Oben jederzeit auf <strong>Handbuch</strong> umschalten.</li></ul>'
       }
     ];
 

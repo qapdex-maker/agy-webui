@@ -65,7 +65,7 @@ export default function App() {
   } | null>(null);
 
   const [expoTab, setExpoTab] = useState<ExpoTab>('viewport');
-  const [previewTarget, setPreviewTarget] = useState('webui/pilot-demo/index.html');
+  const [previewTarget, setPreviewTarget] = useState('pilot-demo/index.html');
   const [previewVersion, setPreviewVersion] = useState(1);
   const [showSidebar, setShowSidebar] = useState(true);
   const [mobilePane, setMobilePane] = useState<MobilePane>('chat');

@@ -198,8 +198,8 @@ export function ExpoPreviewPane({
             <TextInput
               value={urlDraft}
               onChangeText={setUrlDraft}
-              onSubmitEditing={() => onChangePreviewTarget(urlDraft.trim() || 'webui/pilot-demo/index.html')}
-              placeholder="webui/pilot-demo/index.html oder /preview/local/8081/"
+              onSubmitEditing={() => onChangePreviewTarget(urlDraft.trim() || 'pilot-demo/index.html')}
+              placeholder="pilot-demo/index.html oder /preview/local/8081/"
               placeholderTextColor={theme.textMuted}
               style={[
                 styles.urlInput,

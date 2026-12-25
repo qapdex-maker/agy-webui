@@ -171,8 +171,8 @@ function TurnCard({ turn, theme }: { turn: TurnRecord; theme: StudioTheme }) {
 }
 
 const STARTER_PROMPTS = [
-  'Erkläre kurz den Aufbau von @webui/server/index.mjs und prüfe auf Verbesserungen.',
-  '/plan Erweitere @webui/pilot-demo/index.html um ein interaktives Telemetry-Card-Layout.',
+  'Erkläre kurz den Aufbau von @server/index.mjs und prüfe auf Verbesserungen.',
+  '/plan Erweitere @pilot-demo/index.html um ein interaktives Telemetry-Card-Layout.',
   'Erstelle eine kompakte Projektübersicht als Markdown-Liste.',
 ];
 

@@ -31,10 +31,10 @@ Dieses Handbuch beschreibt Schritt für Schritt, wie Sie **Antigravity Studio We
 
 | Komponente | Aufgabe | Speicherort |
 | :--- | :--- | :--- |
-| **CLI-Starter** | Prüft Parameter, baut bei Bedarf `dist/`, startet die Bridge für `$PWD` | [webui/bin/agy-webui](bin/agy-webui) |
-| **Bridge-Server** | Verwaltet `agy`-Sessions, SSE-Events, Dateien, Git-Diffs & Preview-Proxy | [webui/server/index.mjs](server/index.mjs) |
-| **Expo WebUI** | 3-Pane-Oberfläche in React Native Web (Mobile + Desktop) | [webui/App.tsx](App.tsx) |
-| **Interaktive Doku** | GitHub-Pages-Doku & eingebettete Präsentation | [webui/docs/index.html](docs/index.html) |
+| **CLI-Starter** | Prüft Parameter, baut bei Bedarf `dist/`, startet die Bridge für `$PWD` | [bin/agy-webui](bin/agy-webui) |
+| **Bridge-Server** | Verwaltet `agy`-Sessions, SSE-Events, Dateien, Git-Diffs & Preview-Proxy | [server/index.mjs](server/index.mjs) |
+| **Expo WebUI** | 3-Pane-Oberfläche in React Native Web (Mobile + Desktop) | [App.tsx](App.tsx) |
+| **Interaktive Doku** | GitHub-Pages-Doku & eingebettete Präsentation | [docs/index.html](docs/index.html) |
 
 ---
 
@@ -58,7 +58,7 @@ Dieses Handbuch beschreibt Schritt für Schritt, wie Sie **Antigravity Studio We
 5. Beenden Sie den Server im Terminal jederzeit mit **`CTRL+C`**.
 
 > [!TIP]
-> Sie können diese Dokumentation direkt innerhalb der WebUI im Tab **EXPO** betrachten, indem Sie in die Adresszeile des Viewports `webui/docs/index.html` eingeben.
+> Sie können diese Dokumentation direkt innerhalb der WebUI im Tab **EXPO** betrachten, indem Sie in die Adresszeile des Viewports `docs/index.html` eingeben.
 
 ---
 
@@ -81,12 +81,12 @@ agy-webui [Optionen]
 | `--no-build` | Aus | Überspringt automatisches Bauen von `dist/`. |
 | `-h`, `--help` | — | Zeigt die Befehlsübersicht an. |
 
-### NPM-Skripte (im Ordner `webui/`)
+### NPM-Skripte (im Repository-Root)
 
 | Befehl | Zweck |
 | :--- | :--- |
 | `npm run dev` | Startet Bridge (`:4310`) und Expo Metro Dev-Server (`:8081`) parallel mit Live-Reload. |
-| `npm run export:web` | Erstellt das produktive Web-Bundle unter `webui/dist/`. |
+| `npm run export:web` | Erstellt das produktive Web-Bundle unter `dist/`. |
 | `npm run bridge` | Startet nur den Node-24-Bridge-Server. |
 | `npm run typecheck` | Führt `tsc --noEmit` aus. |
 
@@ -141,8 +141,8 @@ agy-webui [Optionen]
 
 ### Live an einer Webseite oder App arbeiten
 1. Wählen Sie rechts den Tab **`EXPO`**.
-2. Geben Sie in die Adresszeile z. B. `webui/pilot-demo/index.html` (oder `webui/docs/index.html`) ein und drücken Sie `Enter`.
-3. Bitten Sie das Modell im Chat (z. B. mit `@webui/pilot-demo/index.html`), Design oder Logik anzupassen.
+2. Geben Sie in die Adresszeile z. B. `pilot-demo/index.html` (oder `docs/index.html`) ein und drücken Sie `Enter`.
+3. Bitten Sie das Modell im Chat (z. B. mit `@pilot-demo/index.html`), Design oder Logik anzupassen.
 4. Sobald der File-Watcher die Änderung erkennt, lädt der Viewport automatisch neu.
 
 ### Eine frühere Terminal-Konversation im Browser fortsetzen
@@ -225,6 +225,6 @@ agy-webui [Optionen]
 | Symptom | Ursache | Lösung |
 | :--- | :--- | :--- |
 | `HTTP 401 Unauthorized` | URL ohne `?token=` geöffnet | Öffnen Sie die vom Server gedruckte vollständige URL inklusive `?token=...`. |
-| `agy-webui: command not found` | `~/.local/bin` nicht im `PATH` | Führen Sie `export PATH="$HOME/.local/bin:$PATH"` aus oder starten Sie über `./webui/bin/agy-webui`. |
+| `agy-webui: command not found` | `~/.local/bin` nicht im `PATH` | Führen Sie `export PATH="$HOME/.local/bin:$PATH"` aus oder starten Sie über `./bin/agy-webui`. |
 | `dist/` veraltet nach Code-Änderungen | Bundle wurde nicht neu exportiert | Starten Sie einmalig mit `agy-webui --rebuild`. |
-| Bridge-Prozess blockiert Port `4310` | Alte Instanz läuft noch | Starten Sie mit `--port 4320` oder beenden Sie die alte Bridge mit `pkill -f "webui/server/index.mjs"`. |
+| Bridge-Prozess blockiert Port `4310` | Alte Instanz läuft noch | Starten Sie mit `--port 4320` oder beenden Sie die alte Bridge mit `pkill -f "server/index.mjs"`. |

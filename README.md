@@ -14,10 +14,9 @@ agy-webui
 agy-webui --lan
 ```
 
-Alternativ manuell im `webui/`-Ordner:
+Alternativ manuell im Repository-Root:
 
 ```bash
-cd webui
 npm run export:web
 npm run bridge
 ```
@@ -27,7 +26,6 @@ npm run bridge
 ### Entwicklungsmodus (Live-Reload mit Metro + Bridge)
 
 ```bash
-cd webui
 npm run dev
 ```
 
@@ -37,7 +35,7 @@ npm run dev
 ## Dokumentation & Präsentation
 
 * **Microsoft-Stil Handbuch (Markdown):** [MANUAL.md](MANUAL.md)
-* **GitHub-Pages-Portal & interaktive 8-Folien-Präsentation:** [docs/index.html](docs/index.html) (lässt sich in der WebUI auch direkt im **EXPO**-Tab über `webui/docs/index.html` öffnen)
+* **GitHub-Pages-Portal & interaktive 8-Folien-Präsentation:** [docs/index.html](docs/index.html) (live unter [qapdex-maker.github.io/agy-webui](https://qapdex-maker.github.io/agy-webui/) — lässt sich in der WebUI auch direkt im **EXPO**-Tab über `docs/index.html` öffnen)
 
 ## Architektur
 

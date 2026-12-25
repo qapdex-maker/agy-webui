@@ -32,7 +32,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEBUI_ROOT = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(WEBUI_ROOT, 'dist');
 const WORKSPACE_ROOT = path.resolve(
-  process.env.ANTIGRAVITY_WORKSPACE || path.resolve(WEBUI_ROOT, '..')
+  process.env.ANTIGRAVITY_WORKSPACE || WEBUI_ROOT
 );
 const BRAIN_DIR = path.join(os.homedir(), '.gemini', 'antigravity-cli', 'brain');
 function parseCliArgs(argv) {
