@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { bridgeApi } from '../api';
+import { copyTextSafely, GlassDiv, useGlassStudioStyles } from './glass';
 import { GlassComposer } from './GlassComposer';
+import { MarkdownText } from './MarkdownText';
 import type { StudioTheme } from '../theme';
 import type {
   FileSearchMatch,
@@ -45,28 +47,55 @@ function ToolStepPill({ step, theme }: { step: StreamStep; theme: StudioTheme })
   const [open, setOpen] = useState(false);
   const isActive = step.state === 'ACTIVE';
   const hasError = Boolean(step.tool_info?.error);
+  const isWeb = Platform.OS === 'web';
+  const themeKey = theme.isDark ? 'dark' : 'light';
+  const stateKey = hasError ? 'error' : isActive ? 'active' : 'done';
 
   return (
-    <View
-      style={[
-        styles.toolCard,
-        {
-          backgroundColor: hasError ? theme.dangerSoft : theme.surfaceLow,
-          borderColor: hasError ? theme.danger : theme.border,
-        },
-      ]}
+    <GlassDiv
+      className="agy-glass-tool"
+      data={{ theme: themeKey, state: stateKey }}
+      style={
+        !isWeb
+          ? [
+              styles.toolCard,
+              {
+                backgroundColor: hasError ? theme.dangerSoft : theme.surfaceLow,
+                borderColor: hasError ? theme.danger : isActive ? theme.teal : theme.border,
+              },
+            ]
+          : undefined
+      }
     >
+      {isWeb && isActive && <GlassDiv className="agy-glass-sheen" />}
       <Pressable onPress={() => setOpen((v) => !v)} style={styles.toolHeader}>
-        <View
-          style={[
-            styles.toolDot,
-            { backgroundColor: hasError ? theme.danger : isActive ? theme.amber : theme.teal },
-          ]}
+        <GlassDiv
+          className="agy-glass-dot"
+          data={{ pulse: isActive ? 'true' : 'false' }}
+          style={
+            isWeb
+              ? {
+                  width: 8,
+                  height: 8,
+                  borderRadius: 999,
+                  flexShrink: 0,
+                  backgroundColor: hasError ? theme.danger : isActive ? theme.amber : theme.teal,
+                  boxShadow: hasError
+                    ? '0 0 8px rgba(242,139,130,0.6)'
+                    : isActive
+                      ? '0 0 10px rgba(253,214,99,0.75)'
+                      : '0 0 8px rgba(38,198,218,0.45)',
+                }
+              : [
+                  styles.toolDot,
+                  { backgroundColor: hasError ? theme.danger : isActive ? theme.amber : theme.teal },
+                ]
+          }
         />
         <Text style={[styles.toolName, { color: theme.text, fontFamily: theme.monoFont }]}>
           {step.tool_name || step.tool_info?.name || 'tool'}
         </Text>
-        <Text style={[styles.toolMeta, { color: theme.textMuted }]}>
+        <Text style={[styles.toolMeta, { color: isActive ? theme.amber : theme.textMuted }]}>
           {isActive
             ? 'läuft…'
             : step.duration_seconds !== undefined
@@ -77,9 +106,27 @@ function ToolStepPill({ step, theme }: { step: StreamStep; theme: StudioTheme })
       </Pressable>
 
       {open && step.tool_info && (
-        <View style={[styles.toolBody, { borderTopColor: theme.border }]}>
+        <View
+          style={[
+            styles.toolBody,
+            {
+              borderTopColor: theme.isDark
+                ? 'rgba(255,255,255,0.08)'
+                : 'rgba(26,115,232,0.12)',
+            },
+          ]}
+        >
           {step.tool_info.parameters && (
-            <Text style={[styles.codeBlock, { color: theme.textMuted, fontFamily: theme.monoFont }]}>
+            <Text
+              style={[
+                styles.codeBlock,
+                {
+                  color: theme.textMuted,
+                  backgroundColor: theme.isDark ? 'rgba(9,13,20,0.65)' : 'rgba(241,245,251,0.85)',
+                  fontFamily: theme.monoFont,
+                },
+              ]}
+            >
               {JSON.stringify(step.tool_info.parameters, null, 2)}
             </Text>
           )}
@@ -88,7 +135,11 @@ function ToolStepPill({ step, theme }: { step: StreamStep; theme: StudioTheme })
               numberOfLines={12}
               style={[
                 styles.codeBlock,
-                { color: theme.text, backgroundColor: theme.codeBg, fontFamily: theme.monoFont },
+                {
+                  color: theme.text,
+                  backgroundColor: theme.isDark ? 'rgba(9,13,20,0.78)' : theme.codeBg,
+                  fontFamily: theme.monoFont,
+                },
               ]}
             >
               {step.tool_info.output}
@@ -101,20 +152,55 @@ function ToolStepPill({ step, theme }: { step: StreamStep; theme: StudioTheme })
           ) : null}
         </View>
       )}
-    </View>
+    </GlassDiv>
   );
 }
 
-function TurnCard({ turn, theme }: { turn: TurnRecord; theme: StudioTheme }) {
+function TurnCard({
+  turn,
+  theme,
+  modelLabel,
+}: {
+  turn: TurnRecord;
+  theme: StudioTheme;
+  modelLabel: string;
+}) {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'unavailable' | 'failed'>('idle');
   const toolSteps = turn.steps.filter((s) => s.step_type === 'tool');
   const subagentSteps = turn.steps.filter((s) => s.subagent_info?.subagents?.length);
+  const isWeb = Platform.OS === 'web';
+  const themeKey = theme.isDark ? 'dark' : 'light';
+  const isRunning = turn.status === 'running';
+
+  const handleCopyAnswer = async () => {
+    if (!turn.responseText) return;
+    const res = await copyTextSafely(turn.responseText);
+    setCopyState(res);
+    setTimeout(() => setCopyState('idle'), 1500);
+  };
 
   return (
     <View style={styles.turnWrapper}>
-      <View style={[styles.userBubble, { backgroundColor: theme.primarySoft, borderColor: theme.border }]}>
+      <GlassDiv
+        className="agy-glass-card"
+        data={{ theme: themeKey, state: 'idle' }}
+        style={
+          isWeb
+            ? {
+                padding: 14,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 4,
+                background: theme.isDark
+                  ? 'linear-gradient(155deg, rgba(27,43,68,0.72), rgba(20,30,48,0.62))'
+                  : 'linear-gradient(155deg, rgba(232,240,254,0.84), rgba(241,246,255,0.72))',
+              }
+            : [styles.userBubble, { backgroundColor: theme.primarySoft, borderColor: theme.border }]
+        }
+      >
         <Text style={[styles.roleLabel, { color: theme.primary }]}>DU</Text>
         <Text style={[styles.promptText, { color: theme.text }]}>{turn.prompt}</Text>
-      </View>
+      </GlassDiv>
 
       {toolSteps.length > 0 && (
         <View style={styles.toolsList}>
@@ -141,32 +227,95 @@ function TurnCard({ turn, theme }: { turn: TurnRecord; theme: StudioTheme }) {
         </View>
       )}
 
-      <View style={[styles.agentBubble, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <GlassDiv
+        className="agy-glass-card"
+        data={{ theme: themeKey, state: isRunning ? 'running' : 'idle' }}
+        style={
+          isWeb
+            ? {
+                padding: 16,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+              }
+            : [styles.agentBubble, { backgroundColor: theme.surface, borderColor: theme.border }]
+        }
+      >
+        {isWeb && isRunning && <GlassDiv className="agy-glass-sheen" />}
         <View style={styles.agentHeader}>
-          <Text style={[styles.roleLabel, { color: theme.teal }]}>
-            {turn.status === 'running' ? 'GEMINI 4 HYDROGEN • STREAMING…' : 'GEMINI 4 HYDROGEN'}
-          </Text>
-          {(turn.durationSeconds !== null || turn.usage?.total_tokens) && (
-            <Text style={[styles.telemetryText, { color: theme.textMuted }]}>
-              {turn.durationSeconds !== null ? `${turn.durationSeconds.toFixed(2)}s` : ''}
-              {turn.usage?.total_tokens
-                ? `${turn.durationSeconds !== null ? ' • ' : ''}${turn.usage.total_tokens} tok`
-                : ''}
-              {turn.usage?.thinking_tokens ? ` (${turn.usage.thinking_tokens} think)` : ''}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flex: 1, minWidth: 0 }}>
+            <GlassDiv
+              className="agy-glass-dot"
+              data={{ pulse: isRunning ? 'true' : 'false' }}
+              style={
+                isWeb
+                  ? {
+                      width: 7,
+                      height: 7,
+                      borderRadius: 999,
+                      flexShrink: 0,
+                      backgroundColor: isRunning ? theme.amber : theme.teal,
+                    }
+                  : [styles.toolDot, { backgroundColor: isRunning ? theme.amber : theme.teal }]
+              }
+            />
+            <Text numberOfLines={1} style={[styles.roleLabel, { color: theme.teal }]}>
+              {isRunning ? `${modelLabel.toUpperCase()} • STREAMING…` : modelLabel.toUpperCase()}
             </Text>
-          )}
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            {(turn.durationSeconds !== null || turn.usage?.total_tokens) && (
+              <Text style={[styles.telemetryText, { color: theme.textMuted }]}>
+                {turn.durationSeconds !== null ? `${turn.durationSeconds.toFixed(2)}s` : ''}
+                {turn.usage?.total_tokens
+                  ? `${turn.durationSeconds !== null ? ' • ' : ''}${turn.usage.total_tokens} tok`
+                  : ''}
+                {turn.usage?.thinking_tokens ? ` (${turn.usage.thinking_tokens} think)` : ''}
+              </Text>
+            )}
+            {Boolean(turn.responseText) && (
+              <GlassDiv className="agy-glass-chip">
+                <Pressable
+                  onPress={handleCopyAnswer}
+                  style={[
+                    styles.answerCopyBtn,
+                    {
+                      borderColor: theme.isDark
+                        ? 'rgba(255,255,255,0.14)'
+                        : 'rgba(26,115,232,0.18)',
+                      backgroundColor: theme.isDark
+                        ? 'rgba(255,255,255,0.06)'
+                        : 'rgba(26,115,232,0.06)',
+                    },
+                  ]}
+                >
+                  <Text style={{ fontSize: 10, fontWeight: '700', color: copyState === 'copied' ? theme.teal : theme.textMuted }}>
+                    {copyState === 'copied'
+                      ? 'Kopiert ✓'
+                      : copyState === 'unavailable'
+                        ? 'Kein Clipboard'
+                        : 'Kopieren'}
+                  </Text>
+                </Pressable>
+              </GlassDiv>
+            )}
+          </View>
         </View>
 
-        <Text selectable style={[styles.responseText, { color: theme.text }]}>
-          {turn.responseText || (turn.status === 'running' ? 'Denkt nach und führt Schritte aus…' : '—')}
-        </Text>
+        {turn.responseText ? (
+          <MarkdownText text={turn.responseText} theme={theme} />
+        ) : (
+          <Text selectable style={[styles.responseText, { color: theme.textMuted }]}>
+            {isRunning ? 'Denkt nach und führt Schritte aus…' : '—'}
+          </Text>
+        )}
 
         {turn.error ? (
           <View style={[styles.errorBox, { backgroundColor: theme.dangerSoft }]}>
             <Text style={{ color: theme.danger, fontSize: 12 }}>{turn.error}</Text>
           </View>
         ) : null}
-      </View>
+      </GlassDiv>
     </View>
   );
 }
@@ -193,6 +342,7 @@ export function ChatStreamPane({
   onStopSession,
   sending,
 }: ChatStreamPaneProps) {
+  useGlassStudioStyles();
   const [draft, setDraft] = useState('');
   const [fileMatches, setFileMatches] = useState<FileSearchMatch[]>([]);
   const [menuIndex, setMenuIndex] = useState(0);
@@ -321,9 +471,24 @@ export function ChatStreamPane({
   const efforts = health?.efforts ?? ['low', 'medium', 'high', 'xhigh'];
   const modes = health?.modes ?? ['default', 'accept-edits', 'plan'];
 
+  const themeKey = theme.isDark ? 'dark' : 'light';
+  const isWeb = Platform.OS === 'web';
+
   return (
-    <View style={[styles.container, { backgroundColor: theme.bg }]}>
-      <View style={[styles.controlBar, { backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
+    <View style={[styles.container, { backgroundColor: 'transparent' }]}>
+      <GlassDiv
+        className="agy-glass-controlbar"
+        style={
+          isWeb
+            ? {
+                paddingTop: 8,
+                paddingBottom: 8,
+                borderBottom: `1px solid ${theme.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(26,115,232,0.12)'}`,
+                backgroundColor: theme.isDark ? 'rgba(20,26,36,0.6)' : 'rgba(255,255,255,0.62)',
+              }
+            : [styles.controlBar, { backgroundColor: theme.surface, borderBottomColor: theme.border }]
+        }
+      >
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
           {models.map((m) => {
             const active = selectedModel === m.id;
@@ -388,7 +553,7 @@ export function ChatStreamPane({
             );
           })}
         </ScrollView>
-      </View>
+      </GlassDiv>
 
       {session?.conversationId && (
         <View style={[styles.sessionStrip, { backgroundColor: theme.surfaceLow, borderBottomColor: theme.border }]}>
@@ -403,29 +568,56 @@ export function ChatStreamPane({
 
       <ScrollView style={styles.feed} contentContainerStyle={styles.feedContent}>
         {(!session || session.turns.length === 0) ? (
-          <View style={[styles.heroCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Text style={[styles.heroBadge, { color: theme.primary }]}>ANTIGRAVITY STUDIO • PHASE 1</Text>
-            <Text style={[styles.heroTitle, { color: theme.text }]}>
-              Bereit für deinen nächsten Stream-Turn
-            </Text>
-            <Text style={[styles.heroSub, { color: theme.textMuted }]}>
-              Nutze `/` für Slash-Commands (`/plan`, `/grill-me`, `/effort`, `/diff`), `@` für
-              Datei-Autocomplete oder wähle links links eine gespeicherte Konversation zum Fortsetzen.
-            </Text>
-            <View style={styles.starterList}>
-              {STARTER_PROMPTS.map((p) => (
-                <Pressable
-                  key={p}
-                  onPress={() => setDraft(p)}
-                  style={[styles.starterChip, { backgroundColor: theme.surfaceLow, borderColor: theme.border }]}
-                >
-                  <Text style={[styles.starterText, { color: theme.text }]}>{p}</Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
+          <GlassDiv
+            className="agy-glass-hero-shell"
+            data={{ theme: themeKey }}
+            style={!isWeb ? [styles.heroCard, { backgroundColor: theme.surface, borderColor: theme.border }] : undefined}
+          >
+            <GlassDiv
+              className="agy-glass-hero-inner"
+              data={{ theme: themeKey }}
+              style={
+                isWeb
+                  ? { padding: 22, display: 'flex', flexDirection: 'column', gap: 10 }
+                  : { gap: 10 }
+              }
+            >
+              <Text style={[styles.heroBadge, { color: theme.primary }]}>ANTIGRAVITY STUDIO</Text>
+              <Text style={[styles.heroTitle, { color: theme.text }]}>
+                Bereit für deinen nächsten Stream-Turn
+              </Text>
+              <Text style={[styles.heroSub, { color: theme.textMuted }]}>
+                Nutze `/` für Slash-Commands (`/plan`, `/grill-me`, `/effort`, `/diff`), `@` für
+                Datei-Autocomplete oder wähle links eine gespeicherte Konversation zum Fortsetzen.
+              </Text>
+              <View style={styles.starterList}>
+                {STARTER_PROMPTS.map((p) => (
+                  <GlassDiv key={p} className="agy-glass-chip">
+                    <Pressable
+                      onPress={() => setDraft(p)}
+                      style={[
+                        styles.starterChip,
+                        {
+                          backgroundColor: theme.isDark
+                            ? 'rgba(255,255,255,0.05)'
+                            : 'rgba(255,255,255,0.68)',
+                          borderColor: theme.isDark
+                            ? 'rgba(255,255,255,0.12)'
+                            : 'rgba(26,115,232,0.16)',
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.starterText, { color: theme.text }]}>{p}</Text>
+                    </Pressable>
+                  </GlassDiv>
+                ))}
+              </View>
+            </GlassDiv>
+          </GlassDiv>
         ) : (
-          session.turns.map((turn) => <TurnCard key={turn.id} turn={turn} theme={theme} />)
+          session.turns.map((turn) => (
+            <TurnCard key={turn.id} turn={turn} theme={theme} modelLabel={activeModelLabel} />
+          ))
         )}
       </ScrollView>
 
@@ -545,4 +737,5 @@ const styles = StyleSheet.create({
   telemetryText: { fontSize: 11 },
   responseText: { fontSize: 14, lineHeight: 21 },
   errorBox: { padding: 10, borderRadius: 10 },
+  answerCopyBtn: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, borderWidth: 1 },
 });

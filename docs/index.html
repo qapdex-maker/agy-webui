@@ -557,7 +557,21 @@
         <div class="release-list">
           <article class="release-card featured">
             <div class="release-head">
-              <span class="pill new" data-i18n="relLatestBadge">NEU • HIGHLIGHT</span>
+              <span class="pill new" data-i18n="rel0Badge">NEU • STUDIO UPGRADE</span>
+              <span class="release-date">2026-12-26</span>
+            </div>
+            <h3 data-i18n="rel0Title">Studio-weites Glass-Design, Markdown-Rendering &amp; Codeblock-Copy</h3>
+            <p data-i18n="rel0Desc">Der Glassmorphism-Look gilt jetzt für das gesamte Studio — kombiniert mit einem eigenen Markdown-Renderer inklusive Copy-Buttons und Inline-Mermaid.</p>
+            <ul data-i18n-html="rel0List">
+              <li><strong>Shared Glass System (<code>glass.tsx</code>):</strong> Einheitliche CSS-Primitiven &amp; Keyframes für Topbar (<code>blur(22px)</code>), pulsierenden Logo-Orb, Control-Bar, Hero-Card, Turn-Cards &amp; Tool-Pills (Hell/Dunkel + <code>prefers-reduced-motion</code>).</li>
+              <li><strong>Markdown &amp; Codeblock-Copy (<code>MarkdownText.tsx</code>):</strong> Überschriften, Tabellen, Listen, Blockquotes, sichere Links, dunkle Glass-Codeblöcke mit Sprach-Badge + Copy-Button sowie inline gerenderte <code>mermaid</code>-Blöcke.</li>
+              <li><strong>Aktive Tool-Pills &amp; Antworten:</strong> Pulsierender cyan/amber Rahmen mit Top-Sheen während <code>ACTIVE</code>, Copy-Button pro Antwort und dynamisches Modell-Label im Header.</li>
+            </ul>
+          </article>
+
+          <article class="release-card">
+            <div class="release-head">
+              <span class="pill" data-i18n="relLatestBadge">FEATURE</span>
               <span class="release-date">2026-12-26</span>
             </div>
             <h3 data-i18n="rel1Title">Animated Glassmorphism Input Composer</h3>
@@ -828,7 +842,11 @@
         statSecVal: 'Einmal-Token + Pfadschutz',
         newTitle: '★ Neu & Aktuelle Features',
         newIntro: 'Hier dokumentieren wir fortlaufend alle neuen Funktionen und Releases von agy-webui.',
-        relLatestBadge: 'NEU • HIGHLIGHT',
+        rel0Badge: 'NEU • STUDIO UPGRADE',
+        rel0Title: 'Studio-weites Glass-Design, Markdown-Rendering & Codeblock-Copy',
+        rel0Desc: 'Der Glassmorphism-Look gilt jetzt für das gesamte Studio — kombiniert mit einem eigenen Markdown-Renderer inklusive Copy-Buttons und Inline-Mermaid.',
+        rel0List: '<li><strong>Shared Glass System (<code>glass.tsx</code>):</strong> Einheitliche CSS-Primitiven &amp; Keyframes für Topbar (<code>blur(22px)</code>), pulsierenden Logo-Orb, Control-Bar, Hero-Card, Turn-Cards &amp; Tool-Pills (Hell/Dunkel + <code>prefers-reduced-motion</code>).</li><li><strong>Markdown &amp; Codeblock-Copy (<code>MarkdownText.tsx</code>):</strong> Überschriften, Tabellen, Listen, Blockquotes, sichere Links, dunkle Glass-Codeblöcke mit Sprach-Badge + Copy-Button sowie inline gerenderte <code>mermaid</code>-Blöcke.</li><li><strong>Aktive Tool-Pills &amp; Antworten:</strong> Pulsierender cyan/amber Rahmen mit Top-Sheen während <code>ACTIVE</code>, Copy-Button pro Antwort und dynamisches Modell-Label im Header.</li>',
+        relLatestBadge: 'COMPOSER',
         rel1Title: 'Animated Glassmorphism Input Composer',
         rel1Desc: 'Die Eingabefläche schwebt jetzt als translucent Frosted-Glass-Dock über dem Chat-Feed — inklusive animiertem Gradient-Rand und zustandsabhängigem Leuchten.',
         rel1List: '<li><strong>Frosted Glass &amp; Blur:</strong> <code>backdrop-filter: blur(22px) saturate(185%)</code> mit Top-Highlight-Kante (Hell- &amp; Dunkel-Modus).</li><li><strong>Animierte Zustände:</strong> Ruhiger Drift im <code>idle</code> (14 s), Fokus-Lift &amp; heller Glow (7.5 s) sowie Aurora-Puls + wandernder Top-Lichtstreifen während Streaming (2.8 s).</li><li><strong>Glass-Popover &amp; Komfort:</strong> Weichgezeichnetes <code>/</code>- &amp; <code>@</code>-Menü (<code>blur(24px)</code>), mitwachsendes Textfeld, echtes Modell-Label im Platzhalter und <code>prefers-reduced-motion</code>-Unterstützung.</li><li><strong>Native-sicher:</strong> Echte DOM-Wrapper via <code>GlassDiv</code> auf Web, automatischer Fallback auf <code>View</code> unter Native.</li>',
@@ -935,7 +953,11 @@
         statSecVal: 'One-time Token + Path Guard',
         newTitle: '★ What’s New & Latest Features',
         newIntro: 'We continuously track new agy-webui capabilities and releases right here.',
-        relLatestBadge: 'NEW • HIGHLIGHT',
+        rel0Badge: 'NEW • STUDIO UPGRADE',
+        rel0Title: 'Studio-Wide Glass Design, Markdown Rendering & Code Block Copy',
+        rel0Desc: 'The Glassmorphism look now spans the entire studio — paired with a zero-dependency Markdown renderer, copy buttons, and inline Mermaid diagrams.',
+        rel0List: '<li><strong>Shared Glass System (<code>glass.tsx</code>):</strong> Unified CSS primitives &amp; keyframes across the top bar (<code>blur(22px)</code>), pulsing logo orb, control bar, hero card, turn cards &amp; tool pills (light/dark + <code>prefers-reduced-motion</code>).</li><li><strong>Markdown &amp; Code Block Copy (<code>MarkdownText.tsx</code>):</strong> Headings, tables, lists, blockquotes, safe links, frosted dark code blocks with language badges &amp; copy buttons, and inline <code>mermaid</code> rendering.</li><li><strong>Active Tool Pills &amp; Answers:</strong> Pulsing cyan/amber border with top sheen while <code>ACTIVE</code>, per-answer copy buttons, and dynamic model headers.</li>',
+        relLatestBadge: 'COMPOSER',
         rel1Title: 'Animated Glassmorphism Input Composer',
         rel1Desc: 'The composer now floats as a translucent frosted-glass dock over the chat feed — complete with an animated conic-gradient rim and state-reactive glow.',
         rel1List: '<li><strong>Frosted Glass &amp; Blur:</strong> <code>backdrop-filter: blur(22px) saturate(185%)</code> with specular top edge (light &amp; dark themes).</li><li><strong>Reactive Motion:</strong> Calm drift in <code>idle</code> (14s), focused lift &amp; glow (7.5s), and an aurora pulse + sweeping sheen line while streaming (2.8s).</li><li><strong>Glass Popover &amp; Comfort:</strong> Blurred <code>/</code> &amp; <code>@</code> menu (<code>blur(24px)</code>), auto-growing textarea, live model label placeholder, and <code>prefers-reduced-motion</code> support.</li><li><strong>Native-safe:</strong> Real DOM wrappers via <code>GlassDiv</code> on web with automatic <code>View</code> fallback on native.</li>',

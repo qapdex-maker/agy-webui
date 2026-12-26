@@ -12,6 +12,7 @@ import {
 import { bridgeApi, subscribeEvents } from './src/api';
 import { ChatStreamPane } from './src/components/ChatStreamPane';
 import { ExpoPreviewPane } from './src/components/ExpoPreviewPane';
+import { GlassDiv, useGlassStudioStyles } from './src/components/glass';
 import { PairingModal } from './src/components/PairingModal';
 import { SidebarPane } from './src/components/SidebarPane';
 import { darkTheme, lightTheme } from './src/theme';
@@ -28,11 +29,13 @@ import type {
 type MobilePane = 'sidebar' | 'chat' | 'expo';
 
 export default function App() {
+  useGlassStudioStyles();
   const { width } = useWindowDimensions();
   const isCompact = width < 960;
 
   const [isDark, setIsDark] = useState(false);
   const theme = isDark ? darkTheme : lightTheme;
+  const themeKey = isDark ? 'dark' : 'light';
 
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [sessions, setSessions] = useState<SessionDetail[]>([]);
@@ -346,20 +349,59 @@ export default function App() {
       ]}
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <View style={[styles.topBar, { backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
+      <GlassDiv
+        className="agy-glass-topbar"
+        data={{ theme: themeKey }}
+        style={
+          Platform.OS === 'web'
+            ? {
+                height: 54,
+                paddingLeft: 14,
+                paddingRight: 14,
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                flexShrink: 0,
+              }
+            : [styles.topBar, { backgroundColor: theme.surface, borderBottomColor: theme.border }]
+        }
+      >
         <View style={styles.brandRow}>
           {!isCompact && (
-            <Pressable
-              onPress={() => setShowSidebar((v) => !v)}
-              style={[styles.iconBtn, { backgroundColor: theme.surfaceHigh }]}
-            >
-              <Text style={{ color: theme.text, fontWeight: '700' }}>☰</Text>
-            </Pressable>
+            <GlassDiv className="agy-glass-chip">
+              <Pressable
+                onPress={() => setShowSidebar((v) => !v)}
+                style={[
+                  styles.iconBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(26,115,232,0.08)',
+                    borderWidth: 1,
+                    borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(26,115,232,0.14)',
+                  },
+                ]}
+              >
+                <Text style={{ color: theme.text, fontWeight: '700' }}>☰</Text>
+              </Pressable>
+            </GlassDiv>
           )}
-          <View style={[styles.logoDot, { backgroundColor: theme.primary }]} />
+          <GlassDiv
+            className="agy-logo-orb"
+            style={Platform.OS !== 'web' ? [styles.logoDot, { backgroundColor: theme.primary }] : undefined}
+          />
           <Text style={[styles.brandTitle, { color: theme.text }]}>Antigravity Studio</Text>
-          <View style={[styles.pilotPill, { backgroundColor: theme.primarySoft }]}>
-            <Text style={[styles.pilotText, { color: theme.primary }]}>EXPO PILOT</Text>
+          <View
+            style={[
+              styles.pilotPill,
+              {
+                backgroundColor: isDark ? 'rgba(138,180,248,0.16)' : 'rgba(26,115,232,0.1)',
+                borderWidth: 1,
+                borderColor: isDark ? 'rgba(138,180,248,0.28)' : 'rgba(26,115,232,0.2)',
+              },
+            ]}
+          >
+            <Text style={[styles.pilotText, { color: theme.primary }]}>EXPO STUDIO</Text>
           </View>
         </View>
 
@@ -372,7 +414,16 @@ export default function App() {
                   onPress={() => setMobilePane(pane)}
                   style={[
                     styles.mobileTabBtn,
-                    { backgroundColor: mobilePane === pane ? theme.primarySoft : theme.surfaceLow },
+                    {
+                      backgroundColor:
+                        mobilePane === pane
+                          ? isDark
+                            ? 'rgba(138,180,248,0.2)'
+                            : 'rgba(26,115,232,0.14)'
+                          : isDark
+                            ? 'rgba(255,255,255,0.06)'
+                            : 'rgba(15,23,42,0.05)',
+                    },
                   ]}
                 >
                   <Text
@@ -388,22 +439,38 @@ export default function App() {
               ))}
             </View>
           )}
-          <Pressable
-            onPress={() => setShowPairing(true)}
-            style={[styles.themeBtn, { backgroundColor: theme.surfaceHigh, borderColor: theme.border }]}
-          >
-            <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>QR / LAN</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setIsDark((v) => !v)}
-            style={[styles.themeBtn, { backgroundColor: theme.surfaceHigh, borderColor: theme.border }]}
-          >
-            <Text style={{ color: theme.text, fontSize: 12, fontWeight: '600' }}>
-              {isDark ? 'Hell' : 'Dunkel'}
-            </Text>
-          </Pressable>
+          <GlassDiv className="agy-glass-chip">
+            <Pressable
+              onPress={() => setShowPairing(true)}
+              style={[
+                styles.themeBtn,
+                {
+                  backgroundColor: isDark ? 'rgba(138,180,248,0.12)' : 'rgba(26,115,232,0.08)',
+                  borderColor: isDark ? 'rgba(138,180,248,0.28)' : 'rgba(26,115,232,0.22)',
+                },
+              ]}
+            >
+              <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>QR / LAN</Text>
+            </Pressable>
+          </GlassDiv>
+          <GlassDiv className="agy-glass-chip">
+            <Pressable
+              onPress={() => setIsDark((v) => !v)}
+              style={[
+                styles.themeBtn,
+                {
+                  backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)',
+                  borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(26,115,232,0.16)',
+                },
+              ]}
+            >
+              <Text style={{ color: theme.text, fontSize: 12, fontWeight: '600' }}>
+                {isDark ? 'Hell' : 'Dunkel'}
+              </Text>
+            </Pressable>
+          </GlassDiv>
         </View>
-      </View>
+      </GlassDiv>
 
       {errorBanner && (
         <View style={[styles.banner, { backgroundColor: theme.dangerSoft }]}>
@@ -414,7 +481,21 @@ export default function App() {
         </View>
       )}
 
-      <View style={styles.workspace}>
+      <GlassDiv
+        className="agy-studio-bg"
+        data={{ theme: themeKey }}
+        style={
+          Platform.OS === 'web'
+            ? {
+                flex: 1,
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'row',
+                overflow: 'hidden',
+              }
+            : styles.workspace
+        }
+      >
         {(!isCompact && showSidebar) || (isCompact && mobilePane === 'sidebar') ? (
           <SidebarPane
             theme={theme}
@@ -470,7 +551,7 @@ export default function App() {
             onRefreshAll={refreshWorkspaceData}
           />
         ) : null}
-      </View>
+      </GlassDiv>
       <PairingModal visible={showPairing} theme={theme} onClose={() => setShowPairing(false)} />
     </SafeAreaView>
   );
