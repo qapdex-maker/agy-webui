@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { bridgeApi } from '../api';
+import { GlassComposer } from './GlassComposer';
 import type { StudioTheme } from '../theme';
 import type {
   FileSearchMatch,
@@ -315,6 +316,8 @@ export function ChatStreamPane({
     { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen' },
     { id: 'gemini-4-neon', label: 'Gemini 4 Neon' },
   ];
+  const activeModelLabel =
+    models.find((m) => m.id === selectedModel)?.label ?? selectedModel ?? 'Gemini 4 Hydrogen';
   const efforts = health?.efforts ?? ['low', 'medium', 'high', 'xhigh'];
   const modes = health?.modes ?? ['default', 'accept-edits', 'plan'];
 
@@ -426,198 +429,76 @@ export function ChatStreamPane({
         )}
       </ScrollView>
 
-      <View style={[styles.composerWrap, { backgroundColor: theme.surface, borderTopColor: theme.border }]}>
-        {localNotice && (
-          <View style={[styles.noticeBar, { backgroundColor: theme.tealSoft }]}>
-            <Text style={{ color: theme.teal, fontSize: 11, fontWeight: '600', flex: 1 }}>{localNotice}</Text>
-            <Pressable onPress={() => setLocalNotice(null)}>
-              <Text style={{ color: theme.teal, fontSize: 11, fontWeight: '700' }}>✕</Text>
-            </Pressable>
-          </View>
-        )}
-
-        {activeTrigger && activeItemsCount > 0 && (
-          <View style={[styles.popover, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Text style={[styles.popoverTitle, { color: theme.textMuted }]}>
-              {activeTrigger.type === 'slash' ? 'SLASH COMMANDS (/)' : 'DATEIEN & ORDNER (@)'}
-            </Text>
-            <ScrollView style={styles.popoverScroll} keyboardShouldPersistTaps="handled">
-              {activeTrigger.type === 'slash'
-                ? slashSuggestions.map((item, idx) => {
-                    const focused = idx === menuIndex;
-                    return (
-                      <Pressable
-                        key={item.command}
-                        onPress={() => applySlashCommand(item)}
-                        style={[
-                          styles.popoverItem,
-                          { backgroundColor: focused ? theme.primarySoft : 'transparent' },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.popoverKey,
-                            { color: focused ? theme.primary : theme.text, fontFamily: theme.monoFont },
-                          ]}
-                        >
-                          {item.command}
-                        </Text>
-                        <Text numberOfLines={1} style={[styles.popoverDesc, { color: theme.textMuted }]}>
-                          {item.description}
-                        </Text>
-                      </Pressable>
-                    );
-                  })
-                : fileMatches.map((item, idx) => {
-                    const focused = idx === menuIndex;
-                    return (
-                      <Pressable
-                        key={item.path}
-                        onPress={() => applyFileMention(item)}
-                        style={[
-                          styles.popoverItem,
-                          { backgroundColor: focused ? theme.primarySoft : 'transparent' },
-                        ]}
-                      >
-                        <View
-                          style={[
-                            styles.kindBadge,
-                            { backgroundColor: item.type === 'dir' ? theme.amberSoft : theme.tealSoft },
-                          ]}
-                        >
-                          <Text
-                            style={{
-                              fontSize: 9,
-                              fontWeight: '800',
-                              color: item.type === 'dir' ? theme.amber : theme.teal,
-                            }}
-                          >
-                            {item.type === 'dir' ? 'DIR' : 'FILE'}
-                          </Text>
-                        </View>
-                        <Text
-                          numberOfLines={1}
-                          style={[
-                            styles.popoverDesc,
-                            { color: focused ? theme.primary : theme.text, fontFamily: theme.monoFont },
-                          ]}
-                        >
-                          {item.path}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-            </ScrollView>
-          </View>
-        )}
-
-        <View style={[styles.composerBox, { backgroundColor: theme.surfaceLow, borderColor: theme.border }]}>
-          <View style={styles.quickTriggers}>
-            <Pressable
-              onPress={() => {
-                setMenuDismissed(false);
-                setDraft('/');
-              }}
-              style={[styles.miniTrigger, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            >
-              <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '700' }}>/ Commands</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                setMenuDismissed(false);
-                setDraft((prev) => (prev && !prev.endsWith(' ') ? `${prev} @` : `${prev}@`));
-              }}
-              style={[styles.miniTrigger, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            >
-              <Text style={{ color: theme.teal, fontSize: 11, fontWeight: '700' }}>@ Datei</Text>
-            </Pressable>
-          </View>
-
-          <TextInput
-            value={draft}
-            onChangeText={(val) => {
-              setMenuDismissed(false);
-              setDraft(val);
-            }}
-            multiline
-            placeholder="Schreib an Gemini 4 Hydrogen (`/` für Commands, `@` für Dateien)…"
-            placeholderTextColor={theme.textMuted}
-            style={[styles.input, { color: theme.text }]}
-            onKeyPress={(e: any) => {
-              const key = e?.nativeEvent?.key;
-              if (activeItemsCount > 0) {
-                if (key === 'ArrowDown') {
-                  e.preventDefault?.();
-                  setMenuIndex((i) => (i + 1) % activeItemsCount);
-                  return;
-                }
-                if (key === 'ArrowUp') {
-                  e.preventDefault?.();
-                  setMenuIndex((i) => (i - 1 + activeItemsCount) % activeItemsCount);
-                  return;
-                }
-                if (key === 'Escape') {
-                  e.preventDefault?.();
-                  setMenuDismissed(true);
-                  return;
-                }
-                if (key === 'Tab' || (key === 'Enter' && !e?.nativeEvent?.shiftKey)) {
-                  e.preventDefault?.();
-                  if (activeTrigger?.type === 'slash' && slashSuggestions[menuIndex]) {
-                    applySlashCommand(slashSuggestions[menuIndex]);
-                  } else if (activeTrigger?.type === 'file' && fileMatches[menuIndex]) {
-                    applyFileMention(fileMatches[menuIndex]);
-                  }
-                  return;
-                }
+      <GlassComposer
+        theme={theme}
+        draft={draft}
+        onChangeDraft={(val) => {
+          setMenuDismissed(false);
+          setDraft(val);
+        }}
+        onSubmit={handleSubmit}
+        onStopSession={onStopSession}
+        onTriggerSlash={() => {
+          setMenuDismissed(false);
+          setDraft('/');
+        }}
+        onTriggerFile={() => {
+          setMenuDismissed(false);
+          setDraft((prev) => (prev && !prev.endsWith(' ') ? `${prev} @` : `${prev}@`));
+        }}
+        onApplySlash={applySlashCommand}
+        onApplyFile={applyFileMention}
+        onKeyPress={(e: any) => {
+          const key = e?.nativeEvent?.key;
+          if (activeItemsCount > 0) {
+            if (key === 'ArrowDown') {
+              e.preventDefault?.();
+              setMenuIndex((i) => (i + 1) % activeItemsCount);
+              return;
+            }
+            if (key === 'ArrowUp') {
+              e.preventDefault?.();
+              setMenuIndex((i) => (i - 1 + activeItemsCount) % activeItemsCount);
+              return;
+            }
+            if (key === 'Escape') {
+              e.preventDefault?.();
+              setMenuDismissed(true);
+              return;
+            }
+            if (key === 'Tab' || (key === 'Enter' && !e?.nativeEvent?.shiftKey)) {
+              e.preventDefault?.();
+              if (activeTrigger?.type === 'slash' && slashSuggestions[menuIndex]) {
+                applySlashCommand(slashSuggestions[menuIndex]);
+              } else if (activeTrigger?.type === 'file' && fileMatches[menuIndex]) {
+                applyFileMention(fileMatches[menuIndex]);
               }
+              return;
+            }
+          }
 
-              if (key === 'Enter' && !e?.nativeEvent?.shiftKey) {
-                e.preventDefault?.();
-                handleSubmit();
-              }
-            }}
-          />
-
-          <View style={styles.composerActions}>
-            <Text style={[styles.tokenFoot, { color: theme.textMuted }]}>
-              {session?.usage?.total_tokens
-                ? `Session: ${session.usage.total_tokens} Tokens`
-                : 'Warme NDJSON-Pipe bereit'}
-            </Text>
-            <View style={styles.actionBtns}>
-              {session?.status === 'running' && (
-                <Pressable
-                  onPress={onStopSession}
-                  style={[styles.stopBtn, { backgroundColor: theme.dangerSoft }]}
-                >
-                  <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 12 }}>Stopp</Text>
-                </Pressable>
-              )}
-              <Pressable
-                onPress={handleSubmit}
-                disabled={sending || !draft.trim()}
-                style={[
-                  styles.sendBtn,
-                  {
-                    backgroundColor: sending || !draft.trim() ? theme.border : theme.primary,
-                  },
-                ]}
-              >
-                <Text style={[styles.sendBtnText, { color: theme.onPrimary }]}>
-                  {sending ? 'Läuft…' : 'Senden'}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </View>
+          if (key === 'Enter' && !e?.nativeEvent?.shiftKey) {
+            e.preventDefault?.();
+            handleSubmit();
+          }
+        }}
+        activeTrigger={activeTrigger}
+        slashSuggestions={slashSuggestions}
+        fileMatches={fileMatches}
+        menuIndex={menuIndex}
+        localNotice={localNotice}
+        onDismissNotice={() => setLocalNotice(null)}
+        modelLabel={activeModelLabel}
+        tokenTotal={session?.usage?.total_tokens}
+        isRunning={session?.status === 'running'}
+        sending={sending}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, minWidth: 320 },
+  container: { flex: 1, minWidth: 320, position: 'relative' },
   controlBar: { borderBottomWidth: 1, paddingVertical: 8 },
   chipRow: { paddingHorizontal: 14, gap: 6, alignItems: 'center' },
   chip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1 },
@@ -635,7 +516,7 @@ const styles = StyleSheet.create({
   sessionStripText: { fontSize: 11, flex: 1 },
   sessionStripStatus: { fontSize: 11, fontWeight: '700' },
   feed: { flex: 1 },
-  feedContent: { padding: 16, gap: 16 },
+  feedContent: { padding: 16, paddingBottom: 196, gap: 16 },
   heroCard: { padding: 20, borderRadius: 18, borderWidth: 1, gap: 10 },
   heroBadge: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
   heroTitle: { fontSize: 18, fontWeight: '700' },
@@ -664,47 +545,4 @@ const styles = StyleSheet.create({
   telemetryText: { fontSize: 11 },
   responseText: { fontSize: 14, lineHeight: 21 },
   errorBox: { padding: 10, borderRadius: 10 },
-  composerWrap: { padding: 12, borderTopWidth: 1, gap: 8 },
-  noticeBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
-    gap: 8,
-  },
-  popover: {
-    borderRadius: 14,
-    borderWidth: 1,
-    paddingVertical: 6,
-    maxHeight: 220,
-  },
-  popoverTitle: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.7,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-  popoverScroll: { maxHeight: 185 },
-  popoverItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    gap: 10,
-  },
-  popoverKey: { fontSize: 12, fontWeight: '700', minWidth: 88 },
-  popoverDesc: { fontSize: 12, flex: 1 },
-  kindBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  composerBox: { borderRadius: 16, borderWidth: 1, padding: 10, gap: 8 },
-  quickTriggers: { flexDirection: 'row', gap: 6 },
-  miniTrigger: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, borderWidth: 1 },
-  input: { minHeight: 50, maxHeight: 150, fontSize: 14, textAlignVertical: 'top' },
-  composerActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tokenFoot: { fontSize: 11 },
-  actionBtns: { flexDirection: 'row', gap: 8 },
-  stopBtn: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
-  sendBtn: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999 },
-  sendBtnText: { fontSize: 12, fontWeight: '700' },
 });

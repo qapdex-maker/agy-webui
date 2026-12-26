@@ -84,6 +84,11 @@
       border-radius: 999px;
       background: var(--blue-soft);
       color: var(--blue);
+      display: inline-block;
+    }
+    .pill.new {
+      background: var(--teal-soft);
+      color: var(--teal);
     }
     .topbar-actions {
       display: flex;
@@ -93,7 +98,7 @@
     }
     .search-input {
       height: 34px;
-      min-width: 210px;
+      min-width: 190px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -119,6 +124,27 @@
       color: #fff;
     }
     [data-theme="dark"] .btn.primary { color: #081c3a; }
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+    [data-theme="dark"] .lang-btn.active { color: #081c3a; }
 
     .layout {
       max-width: 1320px;
@@ -208,6 +234,122 @@
       padding-bottom: 8px;
     }
     .section h3 { margin: 18px 0 8px; font-size: 16px; color: var(--blue); }
+
+    /* What's New / Feature Timeline + Live Glass Demo */
+    .release-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .release-card {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 8px;
+    }
+    .release-card.featured {
+      border-color: rgba(26, 115, 232, 0.35);
+      background: linear-gradient(145deg, var(--blue-soft) 0%, var(--surface-alt) 55%, var(--teal-soft) 100%);
+    }
+    .release-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .release-date {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .release-card h3 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .release-card p, .release-card ul {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .release-card ul { padding-left: 18px; display: grid; gap: 4px; }
+
+    @property --demo-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes demoSpin {
+      0% { --demo-angle: 0deg; }
+      100% { --demo-angle: 360deg; }
+    }
+    .glass-demo-stage {
+      margin-top: 8px;
+      padding: 18px;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 20% 45%, rgba(26, 115, 232, 0.22), transparent 55%),
+        radial-gradient(circle at 82% 55%, rgba(0, 188, 212, 0.2), transparent 55%),
+        var(--surface);
+      border: 1px solid var(--border);
+    }
+    .glass-demo-shell {
+      padding: 1.5px;
+      border-radius: 20px;
+      background: conic-gradient(from var(--demo-angle), #4285f4, #26c6da, rgba(255,255,255,0.8), #00897b, #7b61ff, #4285f4);
+      animation: demoSpin 6s linear infinite;
+      box-shadow: 0 12px 30px rgba(26, 115, 232, 0.18);
+    }
+    .glass-demo-inner {
+      border-radius: 18.5px;
+      padding: 12px 14px;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      background: rgba(255, 255, 255, 0.78);
+      display: grid;
+      gap: 8px;
+    }
+    [data-theme="dark"] .glass-demo-inner {
+      background: rgba(22, 28, 38, 0.74);
+    }
+    .glass-demo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .glass-demo-pills { display: flex; gap: 6px; }
+    .glass-demo-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(26, 115, 232, 0.25);
+      background: rgba(26, 115, 232, 0.1);
+      color: var(--blue);
+    }
+    .glass-demo-pill.teal {
+      border-color: rgba(0, 121, 107, 0.25);
+      background: rgba(0, 121, 107, 0.1);
+      color: var(--teal);
+    }
+    .glass-demo-send {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1a73e8, #00897b);
+      color: #fff;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .glass-demo-shell { animation: none !important; }
+    }
 
     .callout {
       border-left: 4px solid var(--blue);
@@ -363,66 +505,136 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span>Antigravity Studio WebUI</span>
-      <span class="pill">agy-webui Handbuch</span>
+      <span class="pill" data-i18n="topPill">agy-webui Handbuch</span>
     </div>
     <div class="topbar-actions">
-      <input id="docSearch" class="search-input" type="search" placeholder="Im Handbuch filtern…" />
-      <button id="modeManual" class="btn primary" onclick="setMode('manual')">Handbuch</button>
-      <button id="modeDeck" class="btn" onclick="setMode('deck')">Präsentation (8 Folien)</button>
-      <button class="btn" onclick="toggleTheme()">Hell / Dunkel</button>
+      <input id="docSearch" class="search-input" type="search" data-i18n-placeholder="searchPh" placeholder="Im Handbuch filtern…" />
+      <button id="modeManual" class="btn primary" onclick="setMode('manual')" data-i18n="btnManual">Handbuch</button>
+      <button id="modeDeck" class="btn" onclick="setMode('deck')" data-i18n="btnDeck">Präsentation (9 Folien)</button>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="langDe" class="lang-btn active" onclick="setLang('de')">DE</button>
+        <button id="langEn" class="lang-btn" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="btn" onclick="toggleTheme()" data-i18n="btnTheme">Hell / Dunkel</button>
     </div>
   </header>
 
   <main id="manualLayout" class="layout">
     <aside class="sidebar">
-      <div class="nav-title">INHALTSVERZEICHNIS</div>
-      <a class="nav-link" href="#quickstart">1. Schnellstart</a>
-      <a class="nav-link" href="#architecture">2. Architektur</a>
-      <a class="nav-link" href="#workspace-ui">3. Benutzeroberfläche</a>
-      <a class="nav-link" href="#howto">4. Schritt-für-Schritt (How-To)</a>
-      <a class="nav-link" href="#commands">5. Befehle & Shortcuts</a>
-      <a class="nav-link" href="#lan-security">6. LAN-QR & Sicherheit</a>
-      <a class="nav-link" href="#api-ref">7. HTTP/SSE-API</a>
-      <a class="nav-link" href="#troubleshooting">8. Fehlerbehebung</a>
+      <div class="nav-title" data-i18n="tocTitle">INHALTSVERZEICHNIS</div>
+      <a class="nav-link" href="#whats-new" data-i18n="navNew">★ Neu &amp; Releases</a>
+      <a class="nav-link" href="#quickstart" data-i18n="navQuick">1. Schnellstart</a>
+      <a class="nav-link" href="#architecture" data-i18n="navArch">2. Architektur</a>
+      <a class="nav-link" href="#workspace-ui" data-i18n="navUi">3. Benutzeroberfläche</a>
+      <a class="nav-link" href="#howto" data-i18n="navHowto">4. Schritt-für-Schritt (How-To)</a>
+      <a class="nav-link" href="#commands" data-i18n="navCmd">5. Befehle &amp; Shortcuts</a>
+      <a class="nav-link" href="#lan-security" data-i18n="navSec">6. LAN-QR &amp; Sicherheit</a>
+      <a class="nav-link" href="#api-ref" data-i18n="navApi">7. HTTP/SSE-API</a>
+      <a class="nav-link" href="#troubleshooting" data-i18n="navTrouble">8. Fehlerbehebung</a>
     </aside>
 
     <div class="content">
       <section class="hero doc-section">
-        <span class="pill">Dokumentation im Microsoft- &amp; Google-Stil</span>
+        <span class="pill" data-i18n="heroBadge">Dokumentation im Microsoft- &amp; Google-Stil</span>
         <h1>Antigravity Studio WebUI (<code>agy-webui</code>)</h1>
-        <p>
+        <p data-i18n-html="heroDesc">
           Steuern Sie die Antigravity CLI (<code>agy</code>) über eine schnelle, lokal gehostete
-          <strong>Expo (React Native Web)</strong>-Oberfläche mit Live-NDJSON-Streaming, Konversations-Resume,
-          Turn-Diff-Zeitleiste, Mermaid-Rendering und EXPO-Vorschaufenster.
+          <strong>Expo (React Native Web)</strong>-Oberfläche mit Animated Glassmorphism Composer,
+          Live-NDJSON-Streaming, Konversations-Resume, Turn-Diff-Zeitleiste, Mermaid-Rendering und EXPO-Vorschaufenster.
         </p>
         <div class="hero-grid">
-          <div class="stat-card"><small>Frontend</small><strong>Expo (React Native Web)</strong></div>
-          <div class="stat-card"><small>Bridge</small><strong>Node.js 24 • NDJSON &amp; SSE</strong></div>
-          <div class="stat-card"><small>CLI-Befehl</small><strong>agy-webui [--lan]</strong></div>
-          <div class="stat-card"><small>Schutz</small><strong>Einmal-Token + Pfadschutz</strong></div>
+          <div class="stat-card"><small data-i18n="statFe">Frontend</small><strong>Expo (React Native Web)</strong></div>
+          <div class="stat-card"><small data-i18n="statBr">Bridge</small><strong>Node.js 24 • NDJSON &amp; SSE</strong></div>
+          <div class="stat-card"><small data-i18n="statCli">CLI-Befehl</small><strong>agy-webui [--lan]</strong></div>
+          <div class="stat-card"><small data-i18n="statSec">Schutz</small><strong data-i18n="statSecVal">Einmal-Token + Pfadschutz</strong></div>
+        </div>
+      </section>
+
+      <section id="whats-new" class="section doc-section">
+        <h2 data-i18n="newTitle">★ Neu &amp; Aktuelle Features</h2>
+        <p data-i18n="newIntro">Hier dokumentieren wir fortlaufend alle neuen Funktionen und Releases von agy-webui.</p>
+
+        <div class="release-list">
+          <article class="release-card featured">
+            <div class="release-head">
+              <span class="pill new" data-i18n="relLatestBadge">NEU • HIGHLIGHT</span>
+              <span class="release-date">2026-12-26</span>
+            </div>
+            <h3 data-i18n="rel1Title">Animated Glassmorphism Input Composer</h3>
+            <p data-i18n="rel1Desc">Die Eingabefläche schwebt jetzt als translucent Frosted-Glass-Dock über dem Chat-Feed — inklusive animiertem Gradient-Rand und zustandsabhängigem Leuchten.</p>
+            <ul data-i18n-html="rel1List">
+              <li><strong>Frosted Glass &amp; Blur:</strong> <code>backdrop-filter: blur(22px) saturate(185%)</code> mit Top-Highlight-Kante (Hell- &amp; Dunkel-Modus).</li>
+              <li><strong>Animierte Zustände:</strong> Ruhiger Drift im <code>idle</code> (14 s), Fokus-Lift &amp; heller Glow (7.5 s) sowie Aurora-Puls + wandernder Top-Lichtstreifen während Streaming (2.8 s).</li>
+              <li><strong>Glass-Popover &amp; Komfort:</strong> Weichgezeichnetes <code>/</code>- &amp; <code>@</code>-Menü (<code>blur(24px)</code>), mitwachsendes Textfeld, echtes Modell-Label im Platzhalter und <code>prefers-reduced-motion</code>-Unterstützung.</li>
+              <li><strong>Native-sicher:</strong> Echte DOM-Wrapper via <code>GlassDiv</code> auf Web, automatischer Fallback auf <code>View</code> unter Native.</li>
+            </ul>
+            <div class="glass-demo-stage" aria-hidden="true">
+              <div class="glass-demo-shell">
+                <div class="glass-demo-inner">
+                  <div class="glass-demo-row">
+                    <div class="glass-demo-pills">
+                      <span class="glass-demo-pill">/ Commands</span>
+                      <span class="glass-demo-pill teal">@ Datei</span>
+                    </div>
+                    <span>Gemini 4 Hydrogen</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--muted);" data-i18n="demoPlaceholder">Schreib an Gemini 4 Hydrogen (/ für Commands, @ für Dateien)…</div>
+                  <div class="glass-demo-row">
+                    <span data-i18n="demoStatus">● NDJSON-Pipe bereit</span>
+                    <span class="glass-demo-send" data-i18n="demoSend">Senden ↑</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="release-card">
+            <div class="release-head">
+              <span class="pill" data-i18n="rel2Badge">DOCS &amp; REPO</span>
+              <span class="release-date">2026-12-26</span>
+            </div>
+            <h3 data-i18n="rel2Title">Eigenes GitHub-Repo, Root-Pfade &amp; zweisprachige GitHub Pages</h3>
+            <ul data-i18n-html="rel2List">
+              <li>Standalone-Repository <code>qapdex-maker/agy-webui</code> mit bereinigten Root-Pfaden und Live-Doku unter <code>qapdex-maker.github.io/agy-webui/</code>.</li>
+              <li>Neuer <strong>DE / EN-Umschalter</strong> mit <code>localStorage</code>-Persistenz für das gesamte Handbuch und alle 9 Präsentationsfolien.</li>
+              <li>Korrekte API-Referenz (<code>GET /api/sessions/:id</code>, <code>POST /api/conversations/:id/update</code>), <code>--no-build</code> und robustes Copy-Feedback über HTTP-LAN.</li>
+            </ul>
+          </article>
+
+          <article class="release-card">
+            <div class="release-head">
+              <span class="pill" data-i18n="rel3Badge">CORE • PHASE 0–4</span>
+              <span class="release-date">2026-12-16</span>
+            </div>
+            <h3 data-i18n="rel3Title">Globales CLI, LAN/QR-Pairing &amp; sauberer CTRL+C-Shutdown</h3>
+            <ul data-i18n-html="rel3List">
+              <li><code>agy-webui [--lan]</code> startet die Bridge für jeden Projektordner inklusive automatischer WLAN-IP und Terminal-QR-Code.</li>
+              <li>Sauberes Beenden per <code>CTRL+C</code> durch Schließen offener SSE-Streams, Heartbeats und laufender <code>agy</code>-Kindprozesse (<code>stopAllSessions()</code>).</li>
+            </ul>
+          </article>
         </div>
       </section>
 
       <section id="quickstart" class="section doc-section">
-        <h2>1. Schnellstart: In 30 Sekunden einsatzbereit</h2>
-        <p>Mit dem installierten Kommando <code>agy-webui</code> starten Sie die WebUI direkt in Ihrem aktuellen Projektordner.</p>
+        <h2 data-i18n="qTitle">1. Schnellstart: In 30 Sekunden einsatzbereit</h2>
+        <p data-i18n-html="qIntro">Mit dem installierten Kommando <code>agy-webui</code> starten Sie die WebUI direkt in Ihrem aktuellen Projektordner.</p>
         <ol class="steps">
-          <li><span class="step-num">1</span><div>Wechseln Sie in Termux in das gewünschte Projektverzeichnis und starten Sie die Bridge:
+          <li><span class="step-num">1</span><div data-i18n-html="qStep1">Wechseln Sie in Termux in das gewünschte Projektverzeichnis und starten Sie die Bridge:
             <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">Kopieren</button><pre>agy-webui</pre></div>
           </div></li>
-          <li><span class="step-num">2</span><div>Öffnen Sie die im Terminal gedruckte <strong>Local URL</strong> inklusive <code>?token=...</code> im Browser.</div></li>
-          <li><span class="step-num">3</span><div>Stellen Sie im mittleren Chat-Feld Ihre erste Aufgabe – Werkzeuge, Token-Verbrauch und Datei-Vorschauen aktualisieren sich live.</div></li>
-          <li><span class="step-num">4</span><div>Beenden Sie den Server jederzeit sauber mit <strong><code>CTRL+C</code></strong>.</div></li>
+          <li><span class="step-num">2</span><div data-i18n-html="qStep2">Öffnen Sie die im Terminal gedruckte <strong>Local URL</strong> inklusive <code>?token=...</code> im Browser.</div></li>
+          <li><span class="step-num">3</span><div data-i18n="qStep3">Stellen Sie im mittleren Chat-Feld Ihre erste Aufgabe – Werkzeuge, Token-Verbrauch und Datei-Vorschauen aktualisieren sich live.</div></li>
+          <li><span class="step-num">4</span><div data-i18n-html="qStep4">Beenden Sie den Server jederzeit sauber mit <strong><code>CTRL+C</code></strong>.</div></li>
         </ol>
         <div class="callout tip">
-          <strong>Tipp — Direkt im EXPO-Viewport lesen</strong>
-          Geben Sie im Tab <code>EXPO</code> einfach <code>docs/index.html</code> ein, um dieses Handbuch und die Präsentation direkt neben dem Chat anzuzeigen.
+          <strong data-i18n="qTipTitle">Tipp — Direkt im EXPO-Viewport lesen</strong>
+          <span data-i18n-html="qTipBody">Geben Sie im Tab <code>EXPO</code> einfach <code>docs/index.html</code> ein, um dieses Handbuch und die Präsentation direkt neben dem Chat anzuzeigen.</span>
         </div>
       </section>
 
       <section id="architecture" class="section doc-section">
-        <h2>2. System-Architektur</h2>
-        <p>Die WebUI trennt Darstellung (Browser) sauber von der Ausführung (Node-24-Bridge + <code>agy</code>):</p>
+        <h2 data-i18n="aTitle">2. System-Architektur</h2>
+        <p data-i18n-html="aIntro">Die WebUI trennt Darstellung (Browser) sauber von der Ausführung (Node-24-Bridge + <code>agy</code>):</p>
         <svg viewBox="0 0 760 175" width="100%" style="background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:8px;">
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -431,7 +643,7 @@
           </defs>
           <rect x="20" y="55" width="165" height="62" rx="12" fill="var(--surface)" stroke="#1a73e8" stroke-width="1.8"/>
           <text x="102" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Expo WebUI</text>
-          <text x="102" y="100" text-anchor="middle" font-size="11" fill="var(--muted)">3-Pane Studio (Browser)</text>
+          <text x="102" y="100" text-anchor="middle" font-size="11" fill="var(--muted)">3-Pane Studio + Glass</text>
 
           <rect x="275" y="45" width="195" height="82" rx="12" fill="var(--surface)" stroke="#00796b" stroke-width="1.8"/>
           <text x="372" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Node 24 Bridge</text>
@@ -455,27 +667,27 @@
       </section>
 
       <section id="workspace-ui" class="section doc-section">
-        <h2>3. Die 3-Pane-Benutzeroberfläche</h2>
+        <h2 data-i18n="uiTitle">3. Die 3-Pane-Benutzeroberfläche</h2>
         <div class="pane-grid">
           <div class="pane-card">
-            <h4>Links: Mission Control</h4>
-            <ul>
+            <h4 data-i18n="uiLeftTitle">Links: Mission Control</h4>
+            <ul data-i18n-html="uiLeftList">
               <li><strong>+ Neu:</strong> Neue Session starten</li>
               <li><strong>Verlauf:</strong> Suche, aktive Sessions, <em>Resume</em> früherer Gespräche &amp; Pin</li>
               <li><strong>Dateien:</strong> Projektbaum mit Direkt-Vorschau</li>
             </ul>
           </div>
           <div class="pane-card">
-            <h4>Mitte: Agentic Stream</h4>
-            <ul>
+            <h4 data-i18n="uiMidTitle">Mitte: Agentic Stream</h4>
+            <ul data-i18n-html="uiMidList">
               <li><strong>Chips:</strong> Modell, Effort (<code>low</code>–<code>xhigh</code>) &amp; Mode</li>
               <li><strong>Tool-Pills:</strong> Aufklappbare Parameter &amp; Ausgaben</li>
-              <li><strong>Composer:</strong> Live <code>/</code>- &amp; <code>@</code>-Autocomplete + <code>Stopp</code></li>
+              <li><strong>Glass-Composer:</strong> Animierter Rim, Blur, Live <code>/</code>- &amp; <code>@</code>-Menü + <code>Stopp</code></li>
             </ul>
           </div>
           <div class="pane-card">
-            <h4>Rechts: EXPO Inspektor</h4>
-            <ul>
+            <h4 data-i18n="uiRightTitle">Rechts: EXPO Inspektor</h4>
+            <ul data-i18n-html="uiRightList">
               <li><strong>EXPO:</strong> Live-Viewport (<code>Full</code>/<code>Tab</code>/<code>Phone</code>)</li>
               <li><strong>Diffs:</strong> Turn-Zeitleiste &amp; Unified-Diffs</li>
               <li><strong>Artifacts &amp; Graph:</strong> Mermaid-Rendering &amp; Token-Balken</li>
@@ -485,81 +697,81 @@
       </section>
 
       <section id="howto" class="section doc-section">
-        <h2>4. Schritt-für-Schritt-Anleitungen</h2>
-        <h3>Aufgabe A: Frühere CLI-Konversation im Browser fortsetzen</h3>
+        <h2 data-i18n="hTitle">4. Schritt-für-Schritt-Anleitungen</h2>
+        <h3 data-i18n="hATitle">Aufgabe A: Frühere CLI-Konversation im Browser fortsetzen</h3>
         <ol class="steps">
-          <li><span class="step-num">1</span><div>Wählen Sie links in <strong>Mission Control</strong> den Tab <strong>Verlauf</strong>.</div></li>
-          <li><span class="step-num">2</span><div>Suchen Sie bei Bedarf über das Feld <em>„Verlauf durchsuchen…“</em> nach Titel oder ID.</div></li>
-          <li><span class="step-num">3</span><div>Klicken Sie auf die gewünschte Konversation. Vergangene Turns werden aus <code>transcript.jsonl</code> geladen; jede weitere Nachricht setzt die Session über <code>--conversation</code> fort.</div></li>
+          <li><span class="step-num">1</span><div data-i18n-html="hA1">Wählen Sie links in <strong>Mission Control</strong> den Tab <strong>Verlauf</strong>.</div></li>
+          <li><span class="step-num">2</span><div data-i18n-html="hA2">Suchen Sie bei Bedarf über das Feld <em>„Verlauf durchsuchen…“</em> nach Titel oder ID.</div></li>
+          <li><span class="step-num">3</span><div data-i18n-html="hA3">Klicken Sie auf die gewünschte Konversation. Vergangene Turns werden aus <code>transcript.jsonl</code> geladen; jede weitere Nachricht setzt die Session über <code>--conversation</code> fort.</div></li>
         </ol>
 
-        <h3>Aufgabe B: Live-Webseite entwickeln &amp; sofort prüfen</h3>
+        <h3 data-i18n="hBTitle">Aufgabe B: Live-Webseite entwickeln &amp; sofort prüfen</h3>
         <ol class="steps">
-          <li><span class="step-num">1</span><div>Öffnen Sie rechts den Tab <strong>EXPO</strong> und tragen Sie z. B. <code>pilot-demo/index.html</code> ein.</div></li>
-          <li><span class="step-num">2</span><div>Schalten Sie bei Bedarf zwischen <code>Full</code>, <code>Tab</code> und <code>Phone</code> um.</div></li>
-          <li><span class="step-num">3</span><div>Referenzieren Sie die Datei im Chat per <code>@pilot-demo/index.html</code> — jede Speicherung lädt den Viewport automatisch neu.</div></li>
+          <li><span class="step-num">1</span><div data-i18n-html="hB1">Öffnen Sie rechts den Tab <strong>EXPO</strong> und tragen Sie z. B. <code>pilot-demo/index.html</code> ein.</div></li>
+          <li><span class="step-num">2</span><div data-i18n-html="hB2">Schalten Sie bei Bedarf zwischen <code>Full</code>, <code>Tab</code> und <code>Phone</code> um.</div></li>
+          <li><span class="step-num">3</span><div data-i18n-html="hB3">Referenzieren Sie die Datei im Chat per <code>@pilot-demo/index.html</code> — jede Speicherung lädt den Viewport automatisch neu.</div></li>
         </ol>
 
-        <h3>Aufgabe C: Turn-Änderungen &amp; Token-Effizienz prüfen</h3>
+        <h3 data-i18n="hCTitle">Aufgabe C: Turn-Änderungen &amp; Token-Effizienz prüfen</h3>
         <ol class="steps">
-          <li><span class="step-num">1</span><div>Öffnen Sie rechts <strong>Diffs</strong> und klicken Sie oben auf <strong>Turn #1</strong>, <strong>Turn #2</strong> oder <strong>Live Tree</strong>, um die Snapshots zu vergleichen.</div></li>
-          <li><span class="step-num">2</span><div>Wechseln Sie in <strong>Graph</strong>, um <strong>Cache-Hit %</strong>, Thinking-Tokens und delegierte Subagenten als Flowchart zu sehen.</div></li>
+          <li><span class="step-num">1</span><div data-i18n-html="hC1">Öffnen Sie rechts <strong>Diffs</strong> und klicken Sie oben auf <strong>Turn #1</strong>, <strong>Turn #2</strong> oder <strong>Live Tree</strong>, um die Snapshots zu vergleichen.</div></li>
+          <li><span class="step-num">2</span><div data-i18n-html="hC2">Wechseln Sie in <strong>Graph</strong>, um <strong>Cache-Hit %</strong>, Thinking-Tokens und delegierte Subagenten als Flowchart zu sehen.</div></li>
         </ol>
       </section>
 
       <section id="commands" class="section doc-section">
-        <h2>5. CLI-Optionen, Slash-Commands &amp; Tastatur</h2>
+        <h2 data-i18n="cTitle">5. CLI-Optionen, Slash-Commands &amp; Tastatur</h2>
         <table>
-          <thead><tr><th>Befehl / Option</th><th>Ebene</th><th>Funktion</th></tr></thead>
+          <thead><tr><th data-i18n="cTh1">Befehl / Option</th><th data-i18n="cTh2">Ebene</th><th data-i18n="cTh3">Funktion</th></tr></thead>
           <tbody>
-            <tr><td><code>agy-webui --lan</code></td><td>CLI</td><td>Im WLAN freigeben + Terminal-QR-Code erzeugen</td></tr>
-            <tr><td><code>agy-webui --port 4320</code></td><td>CLI</td><td>Alternativen Port verwenden (1024–65535)</td></tr>
-            <tr><td><code>agy-webui --workspace /pfad</code></td><td>CLI</td><td>Anderes Projektverzeichnis laden</td></tr>
-            <tr><td><code>agy-webui --rebuild</code></td><td>CLI</td><td>Expo Web-Bundle (<code>dist/</code>) vor Start neu bauen</td></tr>
-            <tr><td><code>agy-webui --no-build</code></td><td>CLI</td><td>Automatischen Build überspringen, falls <code>dist/</code> fehlt</td></tr>
-            <tr><td><code>/plan</code>, <code>/grill-me</code>, <code>/goal</code>, <code>/compact</code>, <code>/btw</code></td><td>Composer</td><td>Werden als Agent-Prompts an <code>agy</code> übergeben</td></tr>
-            <tr><td><code>/effort &lt;level&gt;</code>, <code>/model &lt;id&gt;</code>, <code>/diff</code>, <code>/clear</code></td><td>Composer</td><td>Steuern UI, Modellwahl oder neue Session direkt lokal</td></tr>
-            <tr><td><code>↑ / ↓ / Tab / Esc</code></td><td>Composer</td><td>Navigation und Übernahme im <code>/</code>- und <code>@</code>-Menü</td></tr>
+            <tr><td><code>agy-webui --lan</code></td><td>CLI</td><td data-i18n="cLan">Im WLAN freigeben + Terminal-QR-Code erzeugen</td></tr>
+            <tr><td><code>agy-webui --port 4320</code></td><td>CLI</td><td data-i18n="cPort">Alternativen Port verwenden (1024–65535)</td></tr>
+            <tr><td><code>agy-webui --workspace /pfad</code></td><td>CLI</td><td data-i18n="cWs">Anderes Projektverzeichnis laden</td></tr>
+            <tr><td><code>agy-webui --rebuild</code></td><td>CLI</td><td data-i18n-html="cRebuild">Expo Web-Bundle (<code>dist/</code>) vor Start neu bauen</td></tr>
+            <tr><td><code>agy-webui --no-build</code></td><td>CLI</td><td data-i18n-html="cNoBuild">Automatischen Build überspringen, falls <code>dist/</code> fehlt</td></tr>
+            <tr><td><code>/plan</code>, <code>/grill-me</code>, <code>/goal</code>, <code>/compact</code>, <code>/btw</code></td><td>Composer</td><td data-i18n-html="cSlash">Werden als Agent-Prompts an <code>agy</code> übergeben</td></tr>
+            <tr><td><code>/effort &lt;level&gt;</code>, <code>/model &lt;id&gt;</code>, <code>/diff</code>, <code>/clear</code></td><td>Composer</td><td data-i18n="cLocal">Steuern UI, Modellwahl oder neue Session direkt lokal</td></tr>
+            <tr><td><code>↑ / ↓ / Tab / Esc</code></td><td>Composer</td><td data-i18n-html="cKeys">Navigation und Übernahme im <code>/</code>- und <code>@</code>-Menü</td></tr>
           </tbody>
         </table>
       </section>
 
       <section id="lan-security" class="section doc-section">
-        <h2>6. LAN-Pairing &amp; Sicherheitsmodell</h2>
+        <h2 data-i18n="sTitle">6. LAN-Pairing &amp; Sicherheitsmodell</h2>
         <div class="callout warn">
-          <strong>Wichtig für den LAN-Betrieb</strong>
-          <code>agy-webui --lan</code> bindet unverschlüsselt über HTTP an <code>0.0.0.0</code>. Nutzen Sie diesen Modus nur in vertrauenswürdigen privaten WLAN-Netzen und teilen Sie die Token-URL nicht mit Dritten.
+          <strong data-i18n="sWarnTitle">Wichtig für den LAN-Betrieb</strong>
+          <span data-i18n-html="sWarnBody"><code>agy-webui --lan</code> bindet unverschlüsselt über HTTP an <code>0.0.0.0</code>. Nutzen Sie diesen Modus nur in vertrauenswürdigen privaten WLAN-Netzen und teilen Sie die Token-URL nicht mit Dritten.</span>
         </div>
         <ol class="steps">
-          <li><span class="step-num">1</span><div>Starten Sie <code>agy-webui --lan</code> in Termux und scannen Sie den Terminal-QR-Code mit Kamera oder Laptop.</div></li>
-          <li><span class="step-num">2</span><div>Alternativ klicken Sie in einer laufenden Session oben auf <strong>QR / LAN</strong>, um den QR-Code anzuzeigen oder die Token-URL zu kopieren.</div></li>
-          <li><span class="step-num">3</span><div>Alle Datei-Endpunkte prüfen reale Pfade gegen das Workspace-Root und blockieren Ausbrüche mit <code>HTTP 403</code>.</div></li>
+          <li><span class="step-num">1</span><div data-i18n-html="s1">Starten Sie <code>agy-webui --lan</code> in Termux und scannen Sie den Terminal-QR-Code mit Kamera oder Laptop.</div></li>
+          <li><span class="step-num">2</span><div data-i18n-html="s2">Alternativ klicken Sie in einer laufenden Session oben auf <strong>QR / LAN</strong>, um den QR-Code anzuzeigen oder die Token-URL zu kopieren.</div></li>
+          <li><span class="step-num">3</span><div data-i18n-html="s3">Alle Datei-Endpunkte prüfen reale Pfade gegen das Workspace-Root und blockieren Ausbrüche mit <code>HTTP 403</code>.</div></li>
         </ol>
       </section>
 
       <section id="api-ref" class="section doc-section">
-        <h2>7. HTTP/SSE-Endpunkte im Überblick</h2>
+        <h2 data-i18n="apiTitle">7. HTTP/SSE-Endpunkte im Überblick</h2>
         <table>
-          <thead><tr><th>Endpunkt</th><th>Zweck</th></tr></thead>
+          <thead><tr><th data-i18n="apiTh1">Endpunkt</th><th data-i18n="apiTh2">Zweck</th></tr></thead>
           <tbody>
-            <tr><td><code>GET /api/health</code> &amp; <code>GET /api/pairing</code></td><td>Systemstatus, Modelle, Slash-Commands &amp; QR-Pairing-Daten</td></tr>
-            <tr><td><code>GET /api/events</code></td><td>SSE-Livestream für Agent-Schritte, Token-Usage &amp; Dateiänderungen</td></tr>
-            <tr><td><code>GET/POST /api/sessions</code>, <code>GET /:id</code>, <code>POST /:id/message</code> &amp; <code>/stop</code></td><td>Session-Steuerung über persistente NDJSON-Pipes</td></tr>
-            <tr><td><code>GET /api/conversations</code>, <code>/:id/transcript</code> &amp; <code>POST /:id/update</code></td><td>Verlauf aus <code>ConversationService</code> / SQLite, <code>transcript.jsonl</code> &amp; Annotationen</td></tr>
-            <tr><td><code>GET /api/files/search?q=...</code> &amp; <code>/api/diff</code></td><td><code>@</code>-Dateisuche und Git-Diff-Summary</td></tr>
-            <tr><td><code>GET /preview/workspace/*</code> &amp; <code>/preview/local/:port/*</code></td><td>Sichere Workspace-Vorschau und lokaler Dev-Server-Proxy</td></tr>
+            <tr><td><code>GET /api/health</code> &amp; <code>GET /api/pairing</code></td><td data-i18n="api1">Systemstatus, Modelle, Slash-Commands &amp; QR-Pairing-Daten</td></tr>
+            <tr><td><code>GET /api/events</code></td><td data-i18n="api2">SSE-Livestream für Agent-Schritte, Token-Usage &amp; Dateiänderungen</td></tr>
+            <tr><td><code>GET/POST /api/sessions</code>, <code>GET /:id</code>, <code>POST /:id/message</code> &amp; <code>/stop</code></td><td data-i18n="api3">Session-Steuerung über persistente NDJSON-Pipes</td></tr>
+            <tr><td><code>GET /api/conversations</code>, <code>/:id/transcript</code> &amp; <code>POST /:id/update</code></td><td data-i18n-html="api4">Verlauf aus <code>ConversationService</code> / SQLite, <code>transcript.jsonl</code> &amp; Annotationen</td></tr>
+            <tr><td><code>GET /api/files/search?q=...</code> &amp; <code>/api/diff</code></td><td data-i18n-html="api5"><code>@</code>-Dateisuche und Git-Diff-Summary</td></tr>
+            <tr><td><code>GET /preview/workspace/*</code> &amp; <code>/preview/local/:port/*</code></td><td data-i18n="api6">Sichere Workspace-Vorschau und lokaler Dev-Server-Proxy</td></tr>
           </tbody>
         </table>
       </section>
 
       <section id="troubleshooting" class="section doc-section">
-        <h2>8. Fehlerbehebung</h2>
+        <h2 data-i18n="tTitle">8. Fehlerbehebung</h2>
         <table>
-          <thead><tr><th>Problem</th><th>Lösung</th></tr></thead>
+          <thead><tr><th data-i18n="tTh1">Problem</th><th data-i18n="tTh2">Lösung</th></tr></thead>
           <tbody>
-            <tr><td><code>401 Unauthorized</code> im Browser</td><td>URL immer vollständig inklusive <code>/?token=...</code> öffnen, damit das Session-Cookie gesetzt wird.</td></tr>
-            <tr><td>Alte UI-Änderungen nicht sichtbar</td><td><code>agy-webui --rebuild</code> ausführen, um <code>dist/</code> zu aktualisieren.</td></tr>
-            <tr><td>Port bereits belegt</td><td><code>agy-webui --port 4320</code> wählen oder alte Bridge mit <code>pkill -f "server/index.mjs"</code> stoppen.</td></tr>
+            <tr><td data-i18n-html="t1p"><code>401 Unauthorized</code> im Browser</td><td data-i18n-html="t1s">URL immer vollständig inklusive <code>/?token=...</code> öffnen, damit das Session-Cookie gesetzt wird.</td></tr>
+            <tr><td data-i18n="t2p">Alte UI-Änderungen nicht sichtbar</td><td data-i18n-html="t2s"><code>agy-webui --rebuild</code> ausführen, um <code>dist/</code> zu aktualisieren.</td></tr>
+            <tr><td data-i18n="t3p">Port bereits belegt</td><td data-i18n-html="t3s"><code>agy-webui --port 4320</code> wählen oder alte Bridge mit <code>pkill -f "server/index.mjs"</code> stoppen.</td></tr>
           </tbody>
         </table>
       </section>
@@ -574,76 +786,319 @@
         <div class="slide-body" id="slideBody"></div>
       </div>
       <div class="slide-footer">
-        <button class="btn" onclick="prevSlide()">← Zurück</button>
+        <button class="btn" onclick="prevSlide()" data-i18n="btnPrev">← Zurück</button>
         <div class="progress-track"><div id="slideProgress" class="progress-fill"></div></div>
         <span id="slideCounter" style="font-size:12px;font-weight:700;color:var(--muted);"></span>
-        <button class="btn primary" onclick="nextSlide()">Weiter →</button>
+        <button class="btn primary" onclick="nextSlide()" data-i18n="btnNext">Weiter →</button>
       </div>
     </div>
   </section>
 
   <script>
-    const slides = [
-      {
-        kicker: 'Folie 1 / 8 • Überblick',
-        title: 'Antigravity Studio WebUI (agy-webui)',
-        html: '<p>Die leichtgewichtige, lokal laufende Studio-Oberfläche für die Antigravity CLI auf Termux.</p><ul><li><strong>Expo (React Native Web):</strong> Responsive 3-Pane-Oberfläche für Smartphone, Tablet &amp; Desktop.</li><li><strong>Node.js 24 Bridge:</strong> Ohne externe Server-Abhängigkeiten direkt auf dem Gerät.</li><li><strong>Sofort startklar:</strong> Ein Befehl (<code>agy-webui</code>) in jedem Projektordner.</li></ul>'
+    const I18N = {
+      de: {
+        pageTitle: 'Antigravity Studio WebUI (agy-webui) — Handbuch & Präsentation',
+        topPill: 'agy-webui Handbuch',
+        searchPh: 'Im Handbuch filtern…',
+        btnManual: 'Handbuch',
+        btnDeck: 'Präsentation (9 Folien)',
+        btnTheme: 'Hell / Dunkel',
+        btnPrev: '← Zurück',
+        btnNext: 'Weiter →',
+        copy: 'Kopieren',
+        copied: 'Kopiert ✓',
+        copyUnavailable: 'Kopieren nicht verfügbar',
+        copyFailed: 'Kopieren fehlgeschlagen',
+        tocTitle: 'INHALTSVERZEICHNIS',
+        navNew: '★ Neu & Releases',
+        navQuick: '1. Schnellstart',
+        navArch: '2. Architektur',
+        navUi: '3. Benutzeroberfläche',
+        navHowto: '4. Schritt-für-Schritt (How-To)',
+        navCmd: '5. Befehle & Shortcuts',
+        navSec: '6. LAN-QR & Sicherheit',
+        navApi: '7. HTTP/SSE-API',
+        navTrouble: '8. Fehlerbehebung',
+        heroBadge: 'Dokumentation im Microsoft- & Google-Stil',
+        heroDesc: 'Steuern Sie die Antigravity CLI (<code>agy</code>) über eine schnelle, lokal gehostete <strong>Expo (React Native Web)</strong>-Oberfläche mit Animated Glassmorphism Composer, Live-NDJSON-Streaming, Konversations-Resume, Turn-Diff-Zeitleiste, Mermaid-Rendering und EXPO-Vorschaufenster.',
+        statFe: 'Frontend',
+        statBr: 'Bridge',
+        statCli: 'CLI-Befehl',
+        statSec: 'Schutz',
+        statSecVal: 'Einmal-Token + Pfadschutz',
+        newTitle: '★ Neu & Aktuelle Features',
+        newIntro: 'Hier dokumentieren wir fortlaufend alle neuen Funktionen und Releases von agy-webui.',
+        relLatestBadge: 'NEU • HIGHLIGHT',
+        rel1Title: 'Animated Glassmorphism Input Composer',
+        rel1Desc: 'Die Eingabefläche schwebt jetzt als translucent Frosted-Glass-Dock über dem Chat-Feed — inklusive animiertem Gradient-Rand und zustandsabhängigem Leuchten.',
+        rel1List: '<li><strong>Frosted Glass &amp; Blur:</strong> <code>backdrop-filter: blur(22px) saturate(185%)</code> mit Top-Highlight-Kante (Hell- &amp; Dunkel-Modus).</li><li><strong>Animierte Zustände:</strong> Ruhiger Drift im <code>idle</code> (14 s), Fokus-Lift &amp; heller Glow (7.5 s) sowie Aurora-Puls + wandernder Top-Lichtstreifen während Streaming (2.8 s).</li><li><strong>Glass-Popover &amp; Komfort:</strong> Weichgezeichnetes <code>/</code>- &amp; <code>@</code>-Menü (<code>blur(24px)</code>), mitwachsendes Textfeld, echtes Modell-Label im Platzhalter und <code>prefers-reduced-motion</code>-Unterstützung.</li><li><strong>Native-sicher:</strong> Echte DOM-Wrapper via <code>GlassDiv</code> auf Web, automatischer Fallback auf <code>View</code> unter Native.</li>',
+        demoPlaceholder: 'Schreib an Gemini 4 Hydrogen (/ für Commands, @ für Dateien)…',
+        demoStatus: '● NDJSON-Pipe bereit',
+        demoSend: 'Senden ↑',
+        rel2Badge: 'DOCS & REPO',
+        rel2Title: 'Eigenes GitHub-Repo, Root-Pfade & zweisprachige GitHub Pages',
+        rel2List: '<li>Standalone-Repository <code>qapdex-maker/agy-webui</code> mit bereinigten Root-Pfaden und Live-Doku unter <code>qapdex-maker.github.io/agy-webui/</code>.</li><li>Neuer <strong>DE / EN-Umschalter</strong> mit <code>localStorage</code>-Persistenz für das gesamte Handbuch und alle 9 Präsentationsfolien.</li><li>Korrekte API-Referenz (<code>GET /api/sessions/:id</code>, <code>POST /api/conversations/:id/update</code>), <code>--no-build</code> und robustes Copy-Feedback über HTTP-LAN.</li>',
+        rel3Badge: 'CORE • PHASE 0–4',
+        rel3Title: 'Globales CLI, LAN/QR-Pairing & sauberer CTRL+C-Shutdown',
+        rel3List: '<li><code>agy-webui [--lan]</code> startet die Bridge für jeden Projektordner inklusive automatischer WLAN-IP und Terminal-QR-Code.</li><li>Sauberes Beenden per <code>CTRL+C</code> durch Schließen offener SSE-Streams, Heartbeats und laufender <code>agy</code>-Kindprozesse (<code>stopAllSessions()</code>).</li>',
+        qTitle: '1. Schnellstart: In 30 Sekunden einsatzbereit',
+        qIntro: 'Mit dem installierten Kommando <code>agy-webui</code> starten Sie die WebUI direkt in Ihrem aktuellen Projektordner.',
+        qStep1: 'Wechseln Sie in Termux in das gewünschte Projektverzeichnis und starten Sie die Bridge:<div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">Kopieren</button><pre>agy-webui</pre></div>',
+        qStep2: 'Öffnen Sie die im Terminal gedruckte <strong>Local URL</strong> inklusive <code>?token=...</code> im Browser.',
+        qStep3: 'Stellen Sie im mittleren Chat-Feld Ihre erste Aufgabe – Werkzeuge, Token-Verbrauch und Datei-Vorschauen aktualisieren sich live.',
+        qStep4: 'Beenden Sie den Server jederzeit sauber mit <strong><code>CTRL+C</code></strong>.',
+        qTipTitle: 'Tipp — Direkt im EXPO-Viewport lesen',
+        qTipBody: 'Geben Sie im Tab <code>EXPO</code> einfach <code>docs/index.html</code> ein, um dieses Handbuch und die Präsentation direkt neben dem Chat anzuzeigen.',
+        aTitle: '2. System-Architektur',
+        aIntro: 'Die WebUI trennt Darstellung (Browser) sauber von der Ausführung (Node-24-Bridge + <code>agy</code>):',
+        uiTitle: '3. Die 3-Pane-Benutzeroberfläche',
+        uiLeftTitle: 'Links: Mission Control',
+        uiLeftList: '<li><strong>+ Neu:</strong> Neue Session starten</li><li><strong>Verlauf:</strong> Suche, aktive Sessions, <em>Resume</em> früherer Gespräche &amp; Pin</li><li><strong>Dateien:</strong> Projektbaum mit Direkt-Vorschau</li>',
+        uiMidTitle: 'Mitte: Agentic Stream',
+        uiMidList: '<li><strong>Chips:</strong> Modell, Effort (<code>low</code>–<code>xhigh</code>) &amp; Mode</li><li><strong>Tool-Pills:</strong> Aufklappbare Parameter &amp; Ausgaben</li><li><strong>Glass-Composer:</strong> Animierter Rim, Blur, Live <code>/</code>- &amp; <code>@</code>-Menü + <code>Stopp</code></li>',
+        uiRightTitle: 'Rechts: EXPO Inspektor',
+        uiRightList: '<li><strong>EXPO:</strong> Live-Viewport (<code>Full</code>/<code>Tab</code>/<code>Phone</code>)</li><li><strong>Diffs:</strong> Turn-Zeitleiste &amp; Unified-Diffs</li><li><strong>Artifacts &amp; Graph:</strong> Mermaid-Rendering &amp; Token-Balken</li>',
+        hTitle: '4. Schritt-für-Schritt-Anleitungen',
+        hATitle: 'Aufgabe A: Frühere CLI-Konversation im Browser fortsetzen',
+        hA1: 'Wählen Sie links in <strong>Mission Control</strong> den Tab <strong>Verlauf</strong>.',
+        hA2: 'Suchen Sie bei Bedarf über das Feld <em>„Verlauf durchsuchen…“</em> nach Titel oder ID.',
+        hA3: 'Klicken Sie auf die gewünschte Konversation. Vergangene Turns werden aus <code>transcript.jsonl</code> geladen; jede weitere Nachricht setzt die Session über <code>--conversation</code> fort.',
+        hBTitle: 'Aufgabe B: Live-Webseite entwickeln & sofort prüfen',
+        hB1: 'Öffnen Sie rechts den Tab <strong>EXPO</strong> und tragen Sie z. B. <code>pilot-demo/index.html</code> ein.',
+        hB2: 'Schalten Sie bei Bedarf zwischen <code>Full</code>, <code>Tab</code> und <code>Phone</code> um.',
+        hB3: 'Referenzieren Sie die Datei im Chat per <code>@pilot-demo/index.html</code> — jede Speicherung lädt den Viewport automatisch neu.',
+        hCTitle: 'Aufgabe C: Turn-Änderungen & Token-Effizienz prüfen',
+        hC1: 'Öffnen Sie rechts <strong>Diffs</strong> und klicken Sie oben auf <strong>Turn #1</strong>, <strong>Turn #2</strong> oder <strong>Live Tree</strong>, um die Snapshots zu vergleichen.',
+        hC2: 'Wechseln Sie in <strong>Graph</strong>, um <strong>Cache-Hit %</strong>, Thinking-Tokens und delegierte Subagenten als Flowchart zu sehen.',
+        cTitle: '5. CLI-Optionen, Slash-Commands & Tastatur',
+        cTh1: 'Befehl / Option', cTh2: 'Ebene', cTh3: 'Funktion',
+        cLan: 'Im WLAN freigeben + Terminal-QR-Code erzeugen',
+        cPort: 'Alternativen Port verwenden (1024–65535)',
+        cWs: 'Anderes Projektverzeichnis laden',
+        cRebuild: 'Expo Web-Bundle (<code>dist/</code>) vor Start neu bauen',
+        cNoBuild: 'Automatischen Build überspringen, falls <code>dist/</code> fehlt',
+        cSlash: 'Werden als Agent-Prompts an <code>agy</code> übergeben',
+        cLocal: 'Steuern UI, Modellwahl oder neue Session direkt lokal',
+        cKeys: 'Navigation und Übernahme im <code>/</code>- und <code>@</code>-Menü',
+        sTitle: '6. LAN-Pairing & Sicherheitsmodell',
+        sWarnTitle: 'Wichtig für den LAN-Betrieb',
+        sWarnBody: '<code>agy-webui --lan</code> bindet unverschlüsselt über HTTP an <code>0.0.0.0</code>. Nutzen Sie diesen Modus nur in vertrauenswürdigen privaten WLAN-Netzen und teilen Sie die Token-URL nicht mit Dritten.',
+        s1: 'Starten Sie <code>agy-webui --lan</code> in Termux und scannen Sie den Terminal-QR-Code mit Kamera oder Laptop.',
+        s2: 'Alternativ klicken Sie in einer laufenden Session oben auf <strong>QR / LAN</strong>, um den QR-Code anzuzeigen oder die Token-URL zu kopieren.',
+        s3: 'Alle Datei-Endpunkte prüfen reale Pfade gegen das Workspace-Root und blockieren Ausbrüche mit <code>HTTP 403</code>.',
+        apiTitle: '7. HTTP/SSE-Endpunkte im Überblick',
+        apiTh1: 'Endpunkt', apiTh2: 'Zweck',
+        api1: 'Systemstatus, Modelle, Slash-Commands & QR-Pairing-Daten',
+        api2: 'SSE-Livestream für Agent-Schritte, Token-Usage & Dateiänderungen',
+        api3: 'Session-Steuerung über persistente NDJSON-Pipes',
+        api4: 'Verlauf aus <code>ConversationService</code> / SQLite, <code>transcript.jsonl</code> & Annotationen',
+        api5: '<code>@</code>-Dateisuche und Git-Diff-Summary',
+        api6: 'Sichere Workspace-Vorschau und lokaler Dev-Server-Proxy',
+        tTitle: '8. Fehlerbehebung',
+        tTh1: 'Problem', tTh2: 'Lösung',
+        t1p: '<code>401 Unauthorized</code> im Browser',
+        t1s: 'URL immer vollständig inklusive <code>/?token=...</code> öffnen, damit das Session-Cookie gesetzt wird.',
+        t2p: 'Alte UI-Änderungen nicht sichtbar',
+        t2s: '<code>agy-webui --rebuild</code> ausführen, um <code>dist/</code> zu aktualisieren.',
+        t3p: 'Port bereits belegt',
+        t3s: '<code>agy-webui --port 4320</code> wählen oder alte Bridge mit <code>pkill -f "server/index.mjs"</code> stoppen.',
       },
-      {
-        kicker: 'Folie 2 / 8 • Motivation',
-        title: 'Warum eine WebUI zusätzlich zum Terminal?',
-        html: '<p>Das Terminal ist unschlagbar schnell für Einzelbefehle — doch komplexe Agent-Sessions profitieren von paralleler Sichtbarkeit:</p><ul><li><strong>Kein Scroll-Verlust:</strong> Tool-Calls sind kompakte, aufklappbare Pills statt Endlos-Logs.</li><li><strong>Sofortige Vorschau:</strong> HTML-Apps, Diffs, Markdown und Diagramme stehen dauerhaft rechts bereit.</li><li><strong>Mobile-Ergonomie:</strong> Mit <code>100dvh</code>-Layout und Touch-Chips auch direkt auf dem Smartphone bedienbar.</li></ul>'
+      en: {
+        pageTitle: 'Antigravity Studio WebUI (agy-webui) — Manual & Presentation',
+        topPill: 'agy-webui Manual',
+        searchPh: 'Filter manual…',
+        btnManual: 'Manual',
+        btnDeck: 'Presentation (9 Slides)',
+        btnTheme: 'Light / Dark',
+        btnPrev: '← Previous',
+        btnNext: 'Next →',
+        copy: 'Copy',
+        copied: 'Copied ✓',
+        copyUnavailable: 'Clipboard unavailable',
+        copyFailed: 'Copy failed',
+        tocTitle: 'TABLE OF CONTENTS',
+        navNew: '★ What’s New & Releases',
+        navQuick: '1. Quickstart',
+        navArch: '2. Architecture',
+        navUi: '3. User Interface',
+        navHowto: '4. Step-by-Step (How-To)',
+        navCmd: '5. Commands & Shortcuts',
+        navSec: '6. LAN QR & Security',
+        navApi: '7. HTTP/SSE API',
+        navTrouble: '8. Troubleshooting',
+        heroBadge: 'Microsoft- & Google-style documentation',
+        heroDesc: 'Drive the Antigravity CLI (<code>agy</code>) through a fast, locally hosted <strong>Expo (React Native Web)</strong> studio with an Animated Glassmorphism Composer, live NDJSON streaming, conversation resume, turn-diff timeline, Mermaid rendering, and an EXPO preview pane.',
+        statFe: 'Frontend',
+        statBr: 'Bridge',
+        statCli: 'CLI Command',
+        statSec: 'Security',
+        statSecVal: 'One-time Token + Path Guard',
+        newTitle: '★ What’s New & Latest Features',
+        newIntro: 'We continuously track new agy-webui capabilities and releases right here.',
+        relLatestBadge: 'NEW • HIGHLIGHT',
+        rel1Title: 'Animated Glassmorphism Input Composer',
+        rel1Desc: 'The composer now floats as a translucent frosted-glass dock over the chat feed — complete with an animated conic-gradient rim and state-reactive glow.',
+        rel1List: '<li><strong>Frosted Glass &amp; Blur:</strong> <code>backdrop-filter: blur(22px) saturate(185%)</code> with specular top edge (light &amp; dark themes).</li><li><strong>Reactive Motion:</strong> Calm drift in <code>idle</code> (14s), focused lift &amp; glow (7.5s), and an aurora pulse + sweeping sheen line while streaming (2.8s).</li><li><strong>Glass Popover &amp; Comfort:</strong> Blurred <code>/</code> &amp; <code>@</code> menu (<code>blur(24px)</code>), auto-growing textarea, live model label placeholder, and <code>prefers-reduced-motion</code> support.</li><li><strong>Native-safe:</strong> Real DOM wrappers via <code>GlassDiv</code> on web with automatic <code>View</code> fallback on native.</li>',
+        demoPlaceholder: 'Message Gemini 4 Hydrogen (/ for commands, @ for files)…',
+        demoStatus: '● NDJSON pipe ready',
+        demoSend: 'Send ↑',
+        rel2Badge: 'DOCS & REPO',
+        rel2Title: 'Standalone GitHub Repo, Root Paths & Bilingual GitHub Pages',
+        rel2List: '<li>Standalone repository <code>qapdex-maker/agy-webui</code> with cleaned root paths and live docs at <code>qapdex-maker.github.io/agy-webui/</code>.</li><li>New <strong>DE / EN language toggle</strong> persisted in <code>localStorage</code> covering the full manual and all 9 presentation slides.</li><li>Complete API reference (<code>GET /api/sessions/:id</code>, <code>POST /api/conversations/:id/update</code>), <code>--no-build</code>, and honest HTTP-LAN clipboard feedback.</li>',
+        rel3Badge: 'CORE • PHASE 0–4',
+        rel3Title: 'Global CLI, LAN/QR Pairing & Clean CTRL+C Shutdown',
+        rel3List: '<li><code>agy-webui [--lan]</code> launches the bridge for any project folder with automatic Wi-Fi IP detection and a terminal QR code.</li><li>Clean <code>CTRL+C</code> shutdown closing open SSE streams, heartbeats, and running <code>agy</code> child processes (<code>stopAllSessions()</code>).</li>',
+        qTitle: '1. Quickstart: Up and Running in 30 Seconds',
+        qIntro: 'Launch the WebUI directly inside your current project directory with the installed <code>agy-webui</code> command.',
+        qStep1: 'Open Termux in your target project directory and start the bridge:<div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre>agy-webui</pre></div>',
+        qStep2: 'Open the printed <strong>Local URL</strong> including <code>?token=...</code> in your browser.',
+        qStep3: 'Submit your first task in the center composer — tools, token telemetry, and previews update live.',
+        qStep4: 'Stop the server cleanly anytime with <strong><code>CTRL+C</code></strong>.',
+        qTipTitle: 'Tip — Read Inside the EXPO Viewport',
+        qTipBody: 'Enter <code>docs/index.html</code> in the <code>EXPO</code> tab to view this manual and slide deck right next to the chat.',
+        aTitle: '2. System Architecture',
+        aIntro: 'The WebUI cleanly separates presentation (browser) from execution (Node 24 bridge + <code>agy</code>):',
+        uiTitle: '3. The 3-Pane User Interface',
+        uiLeftTitle: 'Left: Mission Control',
+        uiLeftList: '<li><strong>+ New:</strong> Start a fresh session</li><li><strong>History:</strong> Search, active sessions, <em>resume</em> past conversations &amp; pin</li><li><strong>Files:</strong> Project tree with instant file preview</li>',
+        uiMidTitle: 'Center: Agentic Stream',
+        uiMidList: '<li><strong>Chips:</strong> Model, Effort (<code>low</code>–<code>xhigh</code>) &amp; Mode</li><li><strong>Tool Pills:</strong> Collapsible parameters &amp; outputs</li><li><strong>Glass Composer:</strong> Animated rim, blur, live <code>/</code> &amp; <code>@</code> menu + <code>Stop</code></li>',
+        uiRightTitle: 'Right: EXPO Inspector',
+        uiRightList: '<li><strong>EXPO:</strong> Live viewport (<code>Full</code>/<code>Tab</code>/<code>Phone</code>)</li><li><strong>Diffs:</strong> Turn timeline &amp; unified diffs</li><li><strong>Artifacts &amp; Graph:</strong> Mermaid rendering &amp; token breakdown</li>',
+        hTitle: '4. Step-by-Step How-To Guides',
+        hATitle: 'Task A: Resume a Previous CLI Conversation in the Browser',
+        hA1: 'Open the <strong>History</strong> tab inside <strong>Mission Control</strong> on the left.',
+        hA2: 'Filter by title or ID using the search box if needed.',
+        hA3: 'Click the conversation to hydrate past turns from <code>transcript.jsonl</code>; follow-up prompts resume via <code>--conversation</code>.',
+        hBTitle: 'Task B: Build & Preview a Live Web Page',
+        hB1: 'Open the <strong>EXPO</strong> tab on the right and enter e.g. <code>pilot-demo/index.html</code>.',
+        hB2: 'Toggle between <code>Full</code>, <code>Tab</code>, and <code>Phone</code> device frames.',
+        hB3: 'Mention the file via <code>@pilot-demo/index.html</code> — every save automatically reloads the viewport.',
+        hCTitle: 'Task C: Inspect Turn Diffs & Token Efficiency',
+        hC1: 'Open <strong>Diffs</strong> on the right and switch between <strong>Turn #1</strong>, <strong>Turn #2</strong>, and <strong>Live Tree</strong>.',
+        hC2: 'Open <strong>Graph</strong> to inspect <strong>Cache-Hit %</strong>, thinking tokens, and delegated subagents.',
+        cTitle: '5. CLI Options, Slash Commands & Keyboard',
+        cTh1: 'Command / Option', cTh2: 'Layer', cTh3: 'Description',
+        cLan: 'Expose on LAN + print terminal QR code',
+        cPort: 'Use a custom port (1024–65535)',
+        cWs: 'Target a different project directory',
+        cRebuild: 'Rebuild Expo web bundle (<code>dist/</code>) before starting',
+        cNoBuild: 'Skip automatic build if <code>dist/</code> is missing',
+        cSlash: 'Sent as agent prompts to <code>agy</code>',
+        cLocal: 'Control UI, model selection, or start a fresh session locally',
+        cKeys: 'Navigate and accept items in the <code>/</code> and <code>@</code> menus',
+        sTitle: '6. LAN Pairing & Security Model',
+        sWarnTitle: 'Important LAN Note',
+        sWarnBody: '<code>agy-webui --lan</code> binds unencrypted HTTP to <code>0.0.0.0</code>. Use it only on trusted private Wi-Fi networks and never share the token URL.',
+        s1: 'Run <code>agy-webui --lan</code> in Termux and scan the terminal QR code from your phone, tablet, or laptop.',
+        s2: 'Alternatively click <strong>QR / LAN</strong> in the top bar to display the QR code or copy the token URL.',
+        s3: 'All file endpoints verify real paths against the workspace root and block traversal with <code>HTTP 403</code>.',
+        apiTitle: '7. HTTP/SSE Endpoints Overview',
+        apiTh1: 'Endpoint', apiTh2: 'Purpose',
+        api1: 'System health, models, slash commands & QR pairing payload',
+        api2: 'SSE live stream for agent steps, token usage & file changes',
+        api3: 'Session control over persistent NDJSON pipes',
+        api4: 'History from <code>ConversationService</code> / SQLite, <code>transcript.jsonl</code> & annotations',
+        api5: '<code>@</code> file search and Git diff summary',
+        api6: 'Safe workspace preview and local dev-server reverse proxy',
+        tTitle: '8. Troubleshooting',
+        tTh1: 'Issue', tTh2: 'Solution',
+        t1p: '<code>401 Unauthorized</code> in browser',
+        t1s: 'Always open the full URL including <code>/?token=...</code> so the session cookie is set.',
+        t2p: 'Older UI still showing',
+        t2s: 'Run <code>agy-webui --rebuild</code> to refresh <code>dist/</code>.',
+        t3p: 'Port already in use',
+        t3s: 'Pass <code>agy-webui --port 4320</code> or stop the previous bridge with <code>pkill -f "server/index.mjs"</code>.',
       },
-      {
-        kicker: 'Folie 3 / 8 • Architektur',
-        title: 'Warme NDJSON-Pipes statt Prozess-Neustarts',
-        html: '<p>Die Bridge startet <code>agy --input-format stream-json --output-format stream-json</code> und hält die Pipe offen.</p><ul><li><strong>Zero Startup Overhead:</strong> Folge-Turns laufen sofort im bestehenden Kontext weiter.</li><li><strong>Echtzeit-SSE:</strong> <code>step_update</code>, <code>text_delta</code>, <code>tool_info</code> und <code>workspace_changed</code> werden live in die UI gestreamt.</li><li><strong>Sauberer Shutdown:</strong> <code>CTRL+C</code> schließt SSE-Streams, Watcher und Kindprozesse sauber (Fallback-Timeout: 400 ms).</li></ul>'
-      },
-      {
-        kicker: 'Folie 4 / 8 • Mission Control',
-        title: 'Verlauf durchsuchen & nahtlos fortsetzen',
-        html: '<p>Jede frühere Konversation bleibt in Griffweite:</p><ul><li><strong>Hybrid-Quelle:</strong> Kombiniert <code>ConversationService</code> mit der lokalen <code>conversation_summaries.db</code>.</li><li><strong>Transcript-Hydrierung:</strong> Lädt alte Turns direkt aus <code>transcript.jsonl</code> in den Stream.</li><li><strong>1-Klick-Resume:</strong> Setzt Sessions über <code>agy --conversation &lt;id&gt;</code> direkt im Browser fort.</li></ul>'
-      },
-      {
-        kicker: 'Folie 5 / 8 • Composer & Flow',
-        title: 'CLI-Tempo durch Slash- & @-Autocomplete',
-        html: '<p>Alle gewohnten Terminal-Werkzeuge direkt im Web-Composer:</p><ul><li><strong><code>/</code>-Menü:</strong> <code>/plan</code>, <code>/grill-me</code>, <code>/goal</code>, <code>/compact</code>, <code>/effort</code>, <code>/model</code>, <code>/diff</code>, <code>/clear</code>.</li><li><strong><code>@</code>-Dateisuche:</strong> Live-Filter über alle Projektdateien und Ordner.</li><li><strong>Volle Kontrolle:</strong> Modell-, Effort- (<code>low</code>–<code>xhigh</code>) und Mode-Umschaltung per Klick.</li></ul>'
-      },
-      {
-        kicker: 'Folie 6 / 8 • EXPO Inspektor',
-        title: 'Fünf Live-Perspektiven auf dein Projekt',
-        html: '<p>Das rechte Panel passt sich jeder Entwicklungsphase an:</p><ul><li><strong>EXPO Viewport:</strong> Live-App-Vorschau mit Phone/Tablet/Full-Frame &amp; Auto-Reload.</li><li><strong>Turn-Diff-Zeitleiste:</strong> Zeitreise zwischen <code>Live Tree</code> und jedem einzelnen Turn-Snapshot.</li><li><strong>Artifacts &amp; Graph:</strong> Hybrides Mermaid-SVG-Rendering plus Cache-Hit- &amp; Subagenten-Flowchart.</li></ul>'
-      },
-      {
-        kicker: 'Folie 7 / 8 • Termux & LAN',
-        title: 'Vom Smartphone aufs Notebook per QR-Code',
-        html: '<p>Mit <code>agy-webui --lan</code> wird Termux zum mobilen Entwicklungsserver:</p><ul><li><strong>Automatische IP-Erkennung:</strong> Findet <code>wlan0</code> und druckt einen Terminal-QR-Code.</li><li><strong>In-App QR-Modal:</strong> Jederzeit über <code>QR / LAN</code> oben rechts abrufbar.</li><li><strong>Abgesichert:</strong> Einmal-Token, Cookie-Binding und strikte Pfad-Validierung (<code>HTTP 403</code>).</li></ul>'
-      },
-      {
-        kicker: 'Folie 8 / 8 • Startklar',
-        title: 'Jetzt direkt loslegen',
-        html: '<p>Starten Sie in einem beliebigen Repository:</p><div class="code-wrap"><pre>cd ~/mein-projekt\nagy-webui --lan</pre></div><ul><li><strong>Tipp:</strong> Für aktive WebUI-Entwicklung mit Hot-Reload nutzen Sie <code>npm run dev</code> im Repository-Root.</li><li><strong>Zurück zum Nachschlagen:</strong> Oben jederzeit auf <strong>Handbuch</strong> umschalten.</li></ul>'
-      }
-    ];
+    };
 
+    const SLIDES = {
+      de: [
+        { kicker: 'Folie 1 / 9 • Überblick', title: 'Antigravity Studio WebUI (agy-webui)', html: '<p>Die leichtgewichtige, lokal laufende Studio-Oberfläche für die Antigravity CLI auf Termux.</p><ul><li><strong>Expo (React Native Web):</strong> Responsive 3-Pane-Oberfläche für Smartphone, Tablet &amp; Desktop.</li><li><strong>Node.js 24 Bridge:</strong> Ohne externe Server-Abhängigkeiten direkt auf dem Gerät.</li><li><strong>Sofort startklar:</strong> Ein Befehl (<code>agy-webui</code>) in jedem Projektordner.</li></ul>' },
+        { kicker: 'Folie 2 / 9 • NEU', title: 'Animated Glassmorphism Input Composer', html: '<p>Unser neues Eingabe-Highlight schwebt als Frosted-Glass-Dock über dem Chat-Feed:</p><ul><li><strong>Echtes Blur &amp; Tiefe:</strong> <code>backdrop-filter: blur(22px) saturate(185%)</code> für Hell- &amp; Dunkel-Modus.</li><li><strong>Animierte Aura:</strong> Ruhiger Drift im <code>idle</code> (14 s), Fokus-Lift (7.5 s), Aurora-Puls &amp; Top-Sheen beim Streaming (2.8 s).</li><li><strong>Glass-Popover:</strong> Weichgezeichnetes <code>/</code>- &amp; <code>@</code>-Menü plus <code>prefers-reduced-motion</code>.</li></ul>' },
+        { kicker: 'Folie 3 / 9 • Motivation', title: 'Warum eine WebUI zusätzlich zum Terminal?', html: '<p>Das Terminal ist unschlagbar schnell für Einzelbefehle — doch komplexe Agent-Sessions profitieren von paralleler Sichtbarkeit:</p><ul><li><strong>Kein Scroll-Verlust:</strong> Tool-Calls sind kompakte, aufklappbare Pills statt Endlos-Logs.</li><li><strong>Sofortige Vorschau:</strong> HTML-Apps, Diffs, Markdown und Diagramme stehen dauerhaft rechts bereit.</li><li><strong>Mobile-Ergonomie:</strong> Mit <code>100dvh</code>-Layout und Touch-Chips auch direkt auf dem Smartphone bedienbar.</li></ul>' },
+        { kicker: 'Folie 4 / 9 • Architektur', title: 'Warme NDJSON-Pipes statt Prozess-Neustarts', html: '<p>Die Bridge startet <code>agy --input-format stream-json --output-format stream-json</code> und hält die Pipe offen.</p><ul><li><strong>Zero Startup Overhead:</strong> Folge-Turns laufen sofort im bestehenden Kontext weiter.</li><li><strong>Echtzeit-SSE:</strong> <code>step_update</code>, <code>text_delta</code>, <code>tool_info</code> und <code>workspace_changed</code> werden live in die UI gestreamt.</li><li><strong>Sauberer Shutdown:</strong> <code>CTRL+C</code> schließt SSE-Streams, Watcher und Kindprozesse sauber (Fallback-Timeout: 400 ms).</li></ul>' },
+        { kicker: 'Folie 5 / 9 • Mission Control', title: 'Verlauf durchsuchen & nahtlos fortsetzen', html: '<p>Jede frühere Konversation bleibt in Griffweite:</p><ul><li><strong>Hybrid-Quelle:</strong> Kombiniert <code>ConversationService</code> mit der lokalen <code>conversation_summaries.db</code>.</li><li><strong>Transcript-Hydrierung:</strong> Lädt alte Turns direkt aus <code>transcript.jsonl</code> in den Stream.</li><li><strong>1-Klick-Resume:</strong> Setzt Sessions über <code>agy --conversation &lt;id&gt;</code> direkt im Browser fort.</li></ul>' },
+        { kicker: 'Folie 6 / 9 • Composer & Flow', title: 'CLI-Tempo durch Slash- & @-Autocomplete', html: '<p>Alle gewohnten Terminal-Werkzeuge direkt im Glass-Composer:</p><ul><li><strong><code>/</code>-Menü:</strong> <code>/plan</code>, <code>/grill-me</code>, <code>/goal</code>, <code>/compact</code>, <code>/effort</code>, <code>/model</code>, <code>/diff</code>, <code>/clear</code>.</li><li><strong><code>@</code>-Dateisuche:</strong> Live-Filter über alle Projektdateien und Ordner.</li><li><strong>Volle Kontrolle:</strong> Modell-, Effort- (<code>low</code>–<code>xhigh</code>) und Mode-Umschaltung per Klick.</li></ul>' },
+        { kicker: 'Folie 7 / 9 • EXPO Inspektor', title: 'Fünf Live-Perspektiven auf dein Projekt', html: '<p>Das rechte Panel passt sich jeder Entwicklungsphase an:</p><ul><li><strong>EXPO Viewport:</strong> Live-App-Vorschau mit Phone/Tablet/Full-Frame &amp; Auto-Reload.</li><li><strong>Turn-Diff-Zeitleiste:</strong> Zeitreise zwischen <code>Live Tree</code> und jedem einzelnen Turn-Snapshot.</li><li><strong>Artifacts &amp; Graph:</strong> Hybrides Mermaid-SVG-Rendering plus Cache-Hit- &amp; Subagenten-Flowchart.</li></ul>' },
+        { kicker: 'Folie 8 / 9 • Termux & LAN', title: 'Vom Smartphone aufs Notebook per QR-Code', html: '<p>Mit <code>agy-webui --lan</code> wird Termux zum mobilen Entwicklungsserver:</p><ul><li><strong>Automatische IP-Erkennung:</strong> Findet <code>wlan0</code> und druckt einen Terminal-QR-Code.</li><li><strong>In-App QR-Modal:</strong> Jederzeit über <code>QR / LAN</code> oben rechts abrufbar.</li><li><strong>Abgesichert:</strong> Einmal-Token, Cookie-Binding und strikte Pfad-Validierung (<code>HTTP 403</code>).</li></ul>' },
+        { kicker: 'Folie 9 / 9 • Startklar', title: 'Jetzt direkt loslegen', html: '<p>Starten Sie in einem beliebigen Repository:</p><div class="code-wrap"><pre>cd ~/mein-projekt\nagy-webui --lan</pre></div><ul><li><strong>Tipp:</strong> Für aktive WebUI-Entwicklung mit Hot-Reload nutzen Sie <code>npm run dev</code> im Repository-Root.</li><li><strong>Immer aktuell:</strong> Neue Features erscheinen fortlaufend unter <strong>★ Neu &amp; Releases</strong>.</li></ul>' },
+      ],
+      en: [
+        { kicker: 'Slide 1 / 9 • Overview', title: 'Antigravity Studio WebUI (agy-webui)', html: '<p>The lightweight, locally hosted studio UI for the Antigravity CLI on Termux.</p><ul><li><strong>Expo (React Native Web):</strong> Responsive 3-pane workspace for phone, tablet &amp; desktop.</li><li><strong>Node.js 24 Bridge:</strong> Zero external servers — runs directly on your device.</li><li><strong>Instant Start:</strong> One command (<code>agy-webui</code>) in any project folder.</li></ul>' },
+        { kicker: 'Slide 2 / 9 • NEW', title: 'Animated Glassmorphism Input Composer', html: '<p>Our newest highlight floats as a frosted-glass dock over the chat stream:</p><ul><li><strong>Real Blur &amp; Depth:</strong> <code>backdrop-filter: blur(22px) saturate(185%)</code> tuned for light &amp; dark mode.</li><li><strong>Reactive Aura:</strong> Calm drift in <code>idle</code> (14s), focused lift (7.5s), aurora pulse &amp; sweeping top sheen while streaming (2.8s).</li><li><strong>Glass Popover:</strong> Blurred <code>/</code> &amp; <code>@</code> menu plus <code>prefers-reduced-motion</code> support.</li></ul>' },
+        { kicker: 'Slide 3 / 9 • Motivation', title: 'Why a WebUI Alongside the Terminal?', html: '<p>The terminal is unbeatable for single commands — yet complex agent sessions shine with parallel visibility:</p><ul><li><strong>Zero Scroll Fatigue:</strong> Tool calls collapse into clean pills instead of endless logs.</li><li><strong>Live Preview:</strong> HTML apps, diffs, Markdown, and diagrams stay docked on the right.</li><li><strong>Mobile Ergonomics:</strong> Built with <code>100dvh</code> layout and touch-friendly chips.</li></ul>' },
+        { kicker: 'Slide 4 / 9 • Architecture', title: 'Warm NDJSON Pipes Over Cold Restarts', html: '<p>The bridge spawns <code>agy --input-format stream-json --output-format stream-json</code> and keeps the pipe alive.</p><ul><li><strong>Zero Startup Overhead:</strong> Follow-up turns execute immediately in the existing context.</li><li><strong>Real-Time SSE:</strong> <code>step_update</code>, <code>text_delta</code>, <code>tool_info</code>, and <code>workspace_changed</code> stream live.</li><li><strong>Clean Shutdown:</strong> <code>CTRL+C</code> closes SSE streams, watchers, and child processes cleanly (400 ms fallback).</li></ul>' },
+        { kicker: 'Slide 5 / 9 • Mission Control', title: 'Search History & Resume Seamlessly', html: '<p>Every previous conversation stays one click away:</p><ul><li><strong>Hybrid Source:</strong> Combines <code>ConversationService</code> with local <code>conversation_summaries.db</code>.</li><li><strong>Transcript Hydration:</strong> Loads past turns directly from <code>transcript.jsonl</code>.</li><li><strong>1-Click Resume:</strong> Continues sessions via <code>agy --conversation &lt;id&gt;</code> in the browser.</li></ul>' },
+        { kicker: 'Slide 6 / 9 • Composer & Flow', title: 'CLI Speed with Slash & @ Autocomplete', html: '<p>All familiar terminal workflows directly inside the glass composer:</p><ul><li><strong><code>/</code> Menu:</strong> <code>/plan</code>, <code>/grill-me</code>, <code>/goal</code>, <code>/compact</code>, <code>/effort</code>, <code>/model</code>, <code>/diff</code>, <code>/clear</code>.</li><li><strong><code>@</code> File Search:</strong> Live filtering across project files and directories.</li><li><strong>Full Control:</strong> Switch model, effort (<code>low</code>–<code>xhigh</code>), and mode with one tap.</li></ul>' },
+        { kicker: 'Slide 7 / 9 • EXPO Inspector', title: 'Five Live Perspectives on Your Project', html: '<p>The right pane adapts to every phase of development:</p><ul><li><strong>EXPO Viewport:</strong> Live app preview with Phone/Tablet/Full frame &amp; auto-reload.</li><li><strong>Turn-Diff Timeline:</strong> Jump between <code>Live Tree</code> and per-turn snapshots.</li><li><strong>Artifacts &amp; Graph:</strong> Hybrid Mermaid SVG rendering plus cache-hit &amp; subagent flowcharts.</li></ul>' },
+        { kicker: 'Slide 8 / 9 • Termux & LAN', title: 'Phone to Laptop via QR Code', html: '<p><code>agy-webui --lan</code> turns Termux into a portable dev server:</p><ul><li><strong>Auto IP Detection:</strong> Discovers <code>wlan0</code> and prints a terminal QR code.</li><li><strong>In-App QR Modal:</strong> Accessible anytime from <code>QR / LAN</code> in the top bar.</li><li><strong>Protected:</strong> One-time token, cookie binding, and strict path checks (<code>HTTP 403</code>).</li></ul>' },
+        { kicker: 'Slide 9 / 9 • Ready', title: 'Start Building Right Away', html: '<p>Launch inside any repository:</p><div class="code-wrap"><pre>cd ~/my-project\nagy-webui --lan</pre></div><ul><li><strong>Tip:</strong> For active WebUI dev with hot reload, run <code>npm run dev</code> in the repository root.</li><li><strong>Always Up-to-Date:</strong> New features are tracked under <strong>★ What’s New &amp; Releases</strong>.</li></ul>' },
+      ],
+    };
+
+    let currentLang = 'de';
     let currentSlide = 0;
 
+    function getStoredLang() {
+      try {
+        const saved = localStorage.getItem('agy_docs_lang');
+        return saved === 'en' || saved === 'de' ? saved : 'de';
+      } catch {
+        return 'de';
+      }
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+      try { localStorage.setItem('agy_docs_lang', lang); } catch {}
+      document.documentElement.lang = lang;
+      const dict = I18N[lang];
+      document.title = dict.pageTitle;
+      document.getElementById('langDe').classList.toggle('active', lang === 'de');
+      document.getElementById('langEn').classList.toggle('active', lang === 'en');
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-html');
+        if (dict[key] !== undefined) el.innerHTML = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
+      });
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.textContent = dict.copy;
+      });
+      if (document.getElementById('deckView').classList.contains('active')) {
+        renderSlide();
+      }
+    }
+
+    function setLang(lang) {
+      applyLang(lang);
+    }
+
     function renderSlide() {
-      const s = slides[currentSlide];
+      const list = SLIDES[currentLang];
+      const s = list[currentSlide];
       document.getElementById('slideKicker').textContent = s.kicker;
       document.getElementById('slideTitle').textContent = s.title;
       document.getElementById('slideBody').innerHTML = s.html;
-      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${slides.length}`;
-      document.getElementById('slideProgress').style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${list.length}`;
+      document.getElementById('slideProgress').style.width = `${((currentSlide + 1) / list.length) * 100}%`;
     }
 
     function nextSlide() {
-      currentSlide = (currentSlide + 1) % slides.length;
+      currentSlide = (currentSlide + 1) % SLIDES[currentLang].length;
       renderSlide();
     }
 
     function prevSlide() {
-      currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+      currentSlide = (currentSlide - 1 + SLIDES[currentLang].length) % SLIDES[currentLang].length;
       renderSlide();
     }
 
@@ -672,19 +1127,20 @@
     }
 
     async function copyCode(btn) {
+      const dict = I18N[currentLang];
       const text = btn.parentElement.querySelector('pre').textContent;
       if (!navigator.clipboard?.writeText) {
-        btn.textContent = 'Kopieren nicht verfügbar';
-        setTimeout(() => { btn.textContent = 'Kopieren'; }, 1800);
+        btn.textContent = dict.copyUnavailable;
+        setTimeout(() => { btn.textContent = dict.copy; }, 1800);
         return;
       }
       try {
         await navigator.clipboard.writeText(text);
-        btn.textContent = 'Kopiert ✓';
+        btn.textContent = dict.copied;
       } catch {
-        btn.textContent = 'Kopieren fehlgeschlagen';
+        btn.textContent = dict.copyFailed;
       }
-      setTimeout(() => { btn.textContent = 'Kopieren'; }, 1500);
+      setTimeout(() => { btn.textContent = dict.copy; }, 1500);
     }
 
     document.getElementById('docSearch').addEventListener('input', (e) => {
@@ -700,6 +1156,8 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
       if (e.key === 'Escape') { setMode('manual'); }
     });
+
+    applyLang(getStoredLang());
   </script>
 </body>
 </html>
