@@ -18,18 +18,18 @@ NO_BUILD=0
 
 print_help() {
   cat <<'EOF'
-agy-webui — Startet Antigravity Studio WebUI für dein aktuelles Projekt
+agy-webui — Launch Antigravity Studio WebUI for your current project
 
-Aufruf:
-  agy-webui [Optionen]
+Usage:
+  agy-webui [options]
 
-Optionen:
-  --lan               Bindet an 0.0.0.0 und zeigt QR-Code für Handy/Tablet/Laptop im WLAN
-  --port <1024-65535> Port für die Bridge (Standard: 4310)
-  --workspace <pfad>  Ziel-Workspace (Standard: aktuelles Verzeichnis)
-  --rebuild           Expo Web-Bundle (dist/) vor dem Start neu bauen
-  --no-build          Keinen automatischen Export starten, falls dist/ fehlt
-  -h, --help          Diese Hilfe anzeigen
+Options:
+  --lan               Bind to 0.0.0.0 and print a QR code for phone/tablet/laptop on Wi-Fi
+  --port <1024-65535> HTTP port for the bridge (default: 4310)
+  --workspace <path>  Target workspace directory (default: current directory)
+  --rebuild           Rebuild the Expo web bundle (dist/) before starting
+  --no-build          Skip automatic export if dist/ is missing
+  -h, --help          Show this help message
 EOF
 }
 
@@ -41,7 +41,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --port)
       if [[ $# -lt 2 ]]; then
-        echo "Fehler: --port benötigt eine Portnummer." >&2
+        echo "Error: --port requires a port number." >&2
         exit 1
       fi
       PORT="$2"
@@ -49,7 +49,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --workspace)
       if [[ $# -lt 2 ]]; then
-        echo "Fehler: --workspace benötigt einen Pfad." >&2
+        echo "Error: --workspace requires a path." >&2
         exit 1
       fi
       WORKSPACE_DIR="$2"
@@ -68,7 +68,7 @@ while [[ $# -gt 0 ]]; do
       exit 0
       ;;
     *)
-      echo "Unbekannte Option: $1" >&2
+      echo "Unknown option: $1" >&2
       print_help >&2
       exit 1
       ;;
@@ -77,22 +77,22 @@ done
 
 # Validate numeric port strictly before arithmetic/range comparison (AGENTS.md)
 if [[ ! "$PORT" =~ ^[0-9]+$ ]]; then
-  echo "Fehler: Ungültiger Port '$PORT' (nur Ziffern erlaubt)." >&2
+  echo "Error: Invalid port '$PORT' (digits only)." >&2
   exit 1
 fi
 if (( PORT < 1024 || PORT > 65535 )); then
-  echo "Fehler: Port muss zwischen 1024 und 65535 liegen." >&2
+  echo "Error: Port must be between 1024 and 65535." >&2
   exit 1
 fi
 
 if [[ ! -d "$WORKSPACE_DIR" ]]; then
-  echo "Fehler: Workspace-Verzeichnis existiert nicht: $WORKSPACE_DIR" >&2
+  echo "Error: Workspace directory does not exist: $WORKSPACE_DIR" >&2
   exit 1
 fi
 WORKSPACE_DIR="$(cd -P "$WORKSPACE_DIR" && pwd)"
 
 if [[ "$REBUILD" -eq 1 || ( "$NO_BUILD" -eq 0 && ! -f "$WEBUI_DIR/dist/index.html" ) ]]; then
-  echo "Baue Expo WebUI Bundle..."
+  echo "Building Expo WebUI bundle..."
   (cd "$WEBUI_DIR" && node ./node_modules/expo/bin/cli export --platform web)
 fi
 
