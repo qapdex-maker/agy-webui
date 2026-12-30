@@ -5,11 +5,15 @@ A lightweight, locally hosted **Expo (React Native Web)** + **Node.js 24** bridg
 - **Live Documentation & Interactive Deck (DE / EN):** https://qapdex-maker.github.io/agy-webui/
 - **Markdown Manual (DE):** [MANUAL.md](MANUAL.md)
 
+## Prerequisites
+
+Install and authenticate the **Antigravity CLI (`agy`)** for Termux first from **[qapdex-maker/Antigravity-Termux-CLI](https://github.com/qapdex-maker/Antigravity-Termux-CLI)** — `agy-webui` wraps this `agy` binary to run sessions.
+
 ## Highlights
 
 - **Animated Glassmorphism Input Composer:** Floating frosted-glass dock (`backdrop-filter: blur(22px) saturate(185%)`) with a rotating conic-gradient rim, reactive `idle` / `focused` / `running` aura states, aurora sheen while streaming, blurred `/` & `@` autocomplete popovers, dynamic model placeholder, and `prefers-reduced-motion` support.
 - **Warm NDJSON Pipes & Real-Time SSE:** Keeps `agy --input-format stream-json --output-format stream-json` alive for zero-overhead follow-up turns and live streaming updates.
-- **3-Pane Responsive Studio:** Mission Control (history search & 1-click resume, file tree), Agentic Stream (model/effort/mode chips, collapsible tool pills, Glass Composer), and EXPO Inspector (live viewport, turn-diff timeline, Mermaid artifacts, token graph).
+- **3-Pane Responsive Studio & Bilingual UI (DE / EN):** Mission Control (history search & 1-click resume, file tree), Agentic Stream (model/effort/mode chips, pulsing tool pills, Markdown + code block copy, smart auto-scroll, `↑`/`↓` prompt history, Glass Composer), and EXPO Inspector (live viewport, turn-diff timeline, Mermaid artifacts, token graph).
 - **Mobile & LAN/QR Pairing:** Launch from any project directory via `agy-webui --lan` with automatic Wi-Fi IP detection, terminal QR code, one-time token auth, and strict path traversal protection.
 - **Clean Shutdown:** `CTRL+C` closes open SSE streams, heartbeats, watchers, and running `agy` child processes.
 

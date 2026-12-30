@@ -15,6 +15,7 @@ import { ExpoPreviewPane } from './src/components/ExpoPreviewPane';
 import { GlassDiv, useGlassStudioStyles } from './src/components/glass';
 import { PairingModal } from './src/components/PairingModal';
 import { SidebarPane } from './src/components/SidebarPane';
+import { getStoredLang, saveLang, UI_STRINGS, type UiLang } from './src/i18n';
 import { darkTheme, lightTheme } from './src/theme';
 import type {
   ArtifactGroup,
@@ -34,8 +35,15 @@ export default function App() {
   const isCompact = width < 960;
 
   const [isDark, setIsDark] = useState(false);
+  const [lang, setLang] = useState<UiLang>(() => getStoredLang());
   const theme = isDark ? darkTheme : lightTheme;
   const themeKey = isDark ? 'dark' : 'light';
+  const t = UI_STRINGS[lang];
+
+  const handleToggleLang = (next: UiLang) => {
+    setLang(next);
+    saveLang(next);
+  };
 
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [sessions, setSessions] = useState<SessionDetail[]>([]);
@@ -433,12 +441,45 @@ export default function App() {
                       color: mobilePane === pane ? theme.primary : theme.textMuted,
                     }}
                   >
-                    {pane === 'sidebar' ? 'Verlauf' : pane === 'chat' ? 'Chat' : 'EXPO'}
+                    {pane === 'sidebar' ? t.tabSidebar : pane === 'chat' ? t.tabChat : t.tabExpo}
                   </Text>
                 </Pressable>
               ))}
             </View>
           )}
+          <View
+            style={[
+              styles.langToggle,
+              {
+                borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(26,115,232,0.18)',
+                backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.65)',
+              },
+            ]}
+          >
+            {(['de', 'en'] as UiLang[]).map((code) => {
+              const active = lang === code;
+              return (
+                <Pressable
+                  key={code}
+                  onPress={() => handleToggleLang(code)}
+                  style={[
+                    styles.langBtn,
+                    active ? { backgroundColor: theme.primary } : null,
+                  ]}
+                >
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: '800',
+                      color: active ? theme.onPrimary : theme.textMuted,
+                    }}
+                  >
+                    {code.toUpperCase()}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
           <GlassDiv className="agy-glass-chip">
             <Pressable
               onPress={() => setShowPairing(true)}
@@ -465,7 +506,7 @@ export default function App() {
               ]}
             >
               <Text style={{ color: theme.text, fontSize: 12, fontWeight: '600' }}>
-                {isDark ? 'Hell' : 'Dunkel'}
+                {isDark ? t.themeLight : t.themeDark}
               </Text>
             </Pressable>
           </GlassDiv>
@@ -499,6 +540,7 @@ export default function App() {
         {(!isCompact && showSidebar) || (isCompact && mobilePane === 'sidebar') ? (
           <SidebarPane
             theme={theme}
+            lang={lang}
             health={health}
             sessions={sessions}
             activeSessionId={activeSessionId}
@@ -518,6 +560,7 @@ export default function App() {
         {!isCompact || mobilePane === 'chat' ? (
           <ChatStreamPane
             theme={theme}
+            lang={lang}
             health={health}
             session={activeSession}
             selectedModel={selectedModel}
@@ -537,6 +580,7 @@ export default function App() {
         {!isCompact || mobilePane === 'expo' ? (
           <ExpoPreviewPane
             theme={theme}
+            lang={lang}
             session={activeSession}
             activeTab={expoTab}
             onChangeTab={setExpoTab}
@@ -552,7 +596,7 @@ export default function App() {
           />
         ) : null}
       </GlassDiv>
-      <PairingModal visible={showPairing} theme={theme} onClose={() => setShowPairing(false)} />
+      <PairingModal visible={showPairing} theme={theme} lang={lang} onClose={() => setShowPairing(false)} />
     </SafeAreaView>
   );
 }
@@ -577,6 +621,8 @@ const styles = StyleSheet.create({
   mobileTabs: { flexDirection: 'row', gap: 4 },
   mobileTabBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
   themeBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
+  langToggle: { flexDirection: 'row', borderRadius: 999, borderWidth: 1, overflow: 'hidden' },
+  langBtn: { paddingHorizontal: 9, paddingVertical: 5 },
   banner: {
     paddingHorizontal: 14,
     paddingVertical: 8,

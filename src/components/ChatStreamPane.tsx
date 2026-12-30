@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { bridgeApi } from '../api';
+import { UI_STRINGS, type UiLang } from '../i18n';
 import { copyTextSafely, GlassDiv, useGlassStudioStyles } from './glass';
 import { GlassComposer } from './GlassComposer';
 import { MarkdownText } from './MarkdownText';
@@ -14,8 +15,32 @@ import type {
   TurnRecord,
 } from '../types';
 
+const PROMPT_HISTORY_KEY = 'agy_prompt_history';
+const MAX_PROMPT_HISTORY = 50;
+
+function loadPromptHistory(): string[] {
+  if (Platform.OS !== 'web' || typeof localStorage === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(PROMPT_HISTORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePromptHistory(items: string[]) {
+  if (Platform.OS !== 'web' || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(PROMPT_HISTORY_KEY, JSON.stringify(items.slice(-MAX_PROMPT_HISTORY)));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 interface ChatStreamPaneProps {
   theme: StudioTheme;
+  lang: UiLang;
   health: HealthInfo | null;
   session: SessionDetail | null;
   selectedModel: string;
@@ -43,8 +68,9 @@ const DEFAULT_SLASH_COMMANDS: SlashCommandInfo[] = [
   { command: '/clear', description: 'Neue frische Session starten', kind: 'local' },
 ];
 
-function ToolStepPill({ step, theme }: { step: StreamStep; theme: StudioTheme }) {
+function ToolStepPill({ step, theme, lang }: { step: StreamStep; theme: StudioTheme; lang: UiLang }) {
   const [open, setOpen] = useState(false);
+  const t = UI_STRINGS[lang];
   const isActive = step.state === 'ACTIVE';
   const hasError = Boolean(step.tool_info?.error);
   const isWeb = Platform.OS === 'web';
@@ -97,10 +123,10 @@ function ToolStepPill({ step, theme }: { step: StreamStep; theme: StudioTheme })
         </Text>
         <Text style={[styles.toolMeta, { color: isActive ? theme.amber : theme.textMuted }]}>
           {isActive
-            ? 'läuft…'
+            ? t.toolRunning
             : step.duration_seconds !== undefined
               ? `${step.duration_seconds.toFixed(2)}s`
-              : 'done'}
+              : t.toolDone}
         </Text>
         <Text style={[styles.toolToggle, { color: theme.textMuted }]}>{open ? '▲' : '▼'}</Text>
       </Pressable>
@@ -159,13 +185,16 @@ function ToolStepPill({ step, theme }: { step: StreamStep; theme: StudioTheme })
 function TurnCard({
   turn,
   theme,
+  lang,
   modelLabel,
 }: {
   turn: TurnRecord;
   theme: StudioTheme;
+  lang: UiLang;
   modelLabel: string;
 }) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'unavailable' | 'failed'>('idle');
+  const t = UI_STRINGS[lang];
   const toolSteps = turn.steps.filter((s) => s.step_type === 'tool');
   const subagentSteps = turn.steps.filter((s) => s.subagent_info?.subagents?.length);
   const isWeb = Platform.OS === 'web';
@@ -198,14 +227,14 @@ function TurnCard({
             : [styles.userBubble, { backgroundColor: theme.primarySoft, borderColor: theme.border }]
         }
       >
-        <Text style={[styles.roleLabel, { color: theme.primary }]}>DU</Text>
+        <Text style={[styles.roleLabel, { color: theme.primary }]}>{t.you}</Text>
         <Text style={[styles.promptText, { color: theme.text }]}>{turn.prompt}</Text>
       </GlassDiv>
 
       {toolSteps.length > 0 && (
         <View style={styles.toolsList}>
           {toolSteps.map((step, i) => (
-            <ToolStepPill key={`${turn.id}-${step.step_index}-${i}`} step={step} theme={theme} />
+            <ToolStepPill key={`${turn.id}-${step.step_index}-${i}`} step={step} theme={theme} lang={lang} />
           ))}
         </View>
       )}
@@ -260,7 +289,7 @@ function TurnCard({
               }
             />
             <Text numberOfLines={1} style={[styles.roleLabel, { color: theme.teal }]}>
-              {isRunning ? `${modelLabel.toUpperCase()} • STREAMING…` : modelLabel.toUpperCase()}
+              {isRunning ? `${modelLabel.toUpperCase()} • ${t.streamingTag}` : modelLabel.toUpperCase()}
             </Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -291,10 +320,10 @@ function TurnCard({
                 >
                   <Text style={{ fontSize: 10, fontWeight: '700', color: copyState === 'copied' ? theme.teal : theme.textMuted }}>
                     {copyState === 'copied'
-                      ? 'Kopiert ✓'
+                      ? t.copied
                       : copyState === 'unavailable'
-                        ? 'Kein Clipboard'
-                        : 'Kopieren'}
+                        ? t.noClipboard
+                        : t.copy}
                   </Text>
                 </Pressable>
               </GlassDiv>
@@ -303,10 +332,10 @@ function TurnCard({
         </View>
 
         {turn.responseText ? (
-          <MarkdownText text={turn.responseText} theme={theme} />
+          <MarkdownText text={turn.responseText} theme={theme} lang={lang} />
         ) : (
           <Text selectable style={[styles.responseText, { color: theme.textMuted }]}>
-            {isRunning ? 'Denkt nach und führt Schritte aus…' : '—'}
+            {isRunning ? t.thinkingPlaceholder : '—'}
           </Text>
         )}
 
@@ -320,14 +349,22 @@ function TurnCard({
   );
 }
 
-const STARTER_PROMPTS = [
-  'Erkläre kurz den Aufbau von @server/index.mjs und prüfe auf Verbesserungen.',
-  '/plan Erweitere @pilot-demo/index.html um ein interaktives Telemetry-Card-Layout.',
-  'Erstelle eine kompakte Projektübersicht als Markdown-Liste.',
-];
+const STARTER_PROMPTS = {
+  de: [
+    'Erkläre kurz den Aufbau von @server/index.mjs und prüfe auf Verbesserungen.',
+    '/plan Erweitere @pilot-demo/index.html um ein interaktives Telemetry-Card-Layout.',
+    'Erstelle eine kompakte Projektübersicht als Markdown-Liste.',
+  ],
+  en: [
+    'Briefly explain @server/index.mjs and check for improvements.',
+    '/plan Extend @pilot-demo/index.html with an interactive telemetry card layout.',
+    'Create a concise project overview as a Markdown list.',
+  ],
+};
 
 export function ChatStreamPane({
   theme,
+  lang,
   health,
   session,
   selectedModel,
@@ -343,11 +380,29 @@ export function ChatStreamPane({
   sending,
 }: ChatStreamPaneProps) {
   useGlassStudioStyles();
+  const t = UI_STRINGS[lang];
   const [draft, setDraft] = useState('');
   const [fileMatches, setFileMatches] = useState<FileSearchMatch[]>([]);
   const [menuIndex, setMenuIndex] = useState(0);
   const [menuDismissed, setMenuDismissed] = useState(false);
   const [localNotice, setLocalNotice] = useState<string | null>(null);
+  const [promptHistory, setPromptHistory] = useState<string[]>(() => loadPromptHistory());
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const savedDraftRef = useRef('');
+  const feedRef = useRef<React.ElementRef<typeof ScrollView> | null>(null);
+  const isNearBottomRef = useRef(true);
+  const [showScrollBtn, setShowScrollBtn] = useState(false);
+
+  const lastTurn = session?.turns[session.turns.length - 1];
+  const streamSignature = `${session?.id ?? ''}:${session?.turns.length ?? 0}:${lastTurn?.responseText.length ?? 0}:${lastTurn?.steps.length ?? 0}`;
+
+  useEffect(() => {
+    if (!isNearBottomRef.current) return;
+    const id = setTimeout(() => {
+      feedRef.current?.scrollToEnd({ animated: true });
+    }, 30);
+    return () => clearTimeout(id);
+  }, [streamSignature]);
 
   const slashCommands = health?.slashCommands ?? DEFAULT_SLASH_COMMANDS;
 
@@ -408,7 +463,7 @@ export function ChatStreamPane({
     if (item.command === '/clear') {
       setDraft('');
       onNewSession();
-      setLocalNotice('Neue Session gestartet.');
+      setLocalNotice(t.sessionStarted);
       return;
     }
     if (item.command === '/diff') {
@@ -424,15 +479,27 @@ export function ChatStreamPane({
     setDraft((prev) => prev.replace(/@([^\s]*)$/, `@${item.path} `));
   };
 
+  const recordPrompt = (prompt: string) => {
+    setPromptHistory((prev) => {
+      const next = prev[prev.length - 1] === prompt ? prev : [...prev, prompt].slice(-MAX_PROMPT_HISTORY);
+      savePromptHistory(next);
+      return next;
+    });
+    setHistoryIndex(-1);
+    savedDraftRef.current = '';
+  };
+
   const handleSubmit = () => {
     const trimmed = draft.trim();
     if (!trimmed || sending) return;
+
+    recordPrompt(trimmed);
 
     // Handle local comfort commands
     if (trimmed === '/clear') {
       setDraft('');
       onNewSession();
-      setLocalNotice('Neue Session gestartet.');
+      setLocalNotice(t.sessionStarted);
       return;
     }
     if (trimmed === '/diff') {
@@ -445,7 +512,7 @@ export function ChatStreamPane({
       const nextEffort = effortMatch[1].toLowerCase();
       onChangeEffort(nextEffort);
       setDraft('');
-      setLocalNotice(`Effort-Level auf "${nextEffort}" gesetzt (gilt für neue/nächste Session).`);
+      setLocalNotice(t.effortSet(nextEffort));
       return;
     }
     const modelMatch = trimmed.match(/^\/model\s+(.+)$/i);
@@ -453,11 +520,13 @@ export function ChatStreamPane({
       const nextModel = modelMatch[1].trim();
       onChangeModel(nextModel);
       setDraft('');
-      setLocalNotice(`Modell auf "${nextModel}" umgestellt (gilt für neue/nächste Session).`);
+      setLocalNotice(t.modelSet(nextModel));
       return;
     }
 
     setLocalNotice(null);
+    isNearBottomRef.current = true;
+    setShowScrollBtn(false);
     onSendPrompt(trimmed);
     setDraft('');
   };
@@ -561,12 +630,23 @@ export function ChatStreamPane({
             Conversation: {session.conversationId}
           </Text>
           <Text style={[styles.sessionStripStatus, { color: theme.teal }]}>
-            {session.status === 'running' ? '● aktiv' : '● bereit'}
+            {session.status === 'running' ? t.activeDot : t.readyDot}
           </Text>
         </View>
       )}
 
-      <ScrollView style={styles.feed} contentContainerStyle={styles.feedContent}>
+      <ScrollView
+        ref={feedRef}
+        style={styles.feed}
+        contentContainerStyle={styles.feedContent}
+        scrollEventThrottle={60}
+        onScroll={(e) => {
+          const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
+          const nearBottom = contentOffset.y + layoutMeasurement.height >= contentSize.height - 96;
+          isNearBottomRef.current = nearBottom;
+          setShowScrollBtn(!nearBottom);
+        }}
+      >
         {(!session || session.turns.length === 0) ? (
           <GlassDiv
             className="agy-glass-hero-shell"
@@ -584,17 +664,19 @@ export function ChatStreamPane({
             >
               <Text style={[styles.heroBadge, { color: theme.primary }]}>ANTIGRAVITY STUDIO</Text>
               <Text style={[styles.heroTitle, { color: theme.text }]}>
-                Bereit für deinen nächsten Stream-Turn
+                {t.heroTitle}
               </Text>
               <Text style={[styles.heroSub, { color: theme.textMuted }]}>
-                Nutze `/` für Slash-Commands (`/plan`, `/grill-me`, `/effort`, `/diff`), `@` für
-                Datei-Autocomplete oder wähle links eine gespeicherte Konversation zum Fortsetzen.
+                {t.heroSub}
               </Text>
               <View style={styles.starterList}>
-                {STARTER_PROMPTS.map((p) => (
+                {STARTER_PROMPTS[lang].map((p) => (
                   <GlassDiv key={p} className="agy-glass-chip">
                     <Pressable
-                      onPress={() => setDraft(p)}
+                      onPress={() => {
+                        setHistoryIndex(-1);
+                        setDraft(p);
+                      }}
                       style={[
                         styles.starterChip,
                         {
@@ -616,26 +698,59 @@ export function ChatStreamPane({
           </GlassDiv>
         ) : (
           session.turns.map((turn) => (
-            <TurnCard key={turn.id} turn={turn} theme={theme} modelLabel={activeModelLabel} />
+            <TurnCard key={turn.id} turn={turn} theme={theme} lang={lang} modelLabel={activeModelLabel} />
           ))
         )}
       </ScrollView>
 
+      {showScrollBtn && (
+        <View style={styles.scrollBtnDock} pointerEvents="box-none">
+          <GlassDiv className="agy-glass-chip">
+            <Pressable
+              onPress={() => {
+                isNearBottomRef.current = true;
+                setShowScrollBtn(false);
+                feedRef.current?.scrollToEnd({ animated: true });
+              }}
+              style={[
+                styles.scrollBtn,
+                {
+                  backgroundColor: theme.isDark
+                    ? 'rgba(22, 28, 38, 0.84)'
+                    : 'rgba(255, 255, 255, 0.88)',
+                  borderColor: theme.isDark
+                    ? 'rgba(138, 180, 248, 0.35)'
+                    : 'rgba(26, 115, 232, 0.25)',
+                },
+              ]}
+            >
+              <Text style={{ color: theme.primary, fontSize: 11.5, fontWeight: '700' }}>
+                {t.scrollToBottom}
+              </Text>
+            </Pressable>
+          </GlassDiv>
+        </View>
+      )}
+
       <GlassComposer
         theme={theme}
+        lang={lang}
         draft={draft}
         onChangeDraft={(val) => {
           setMenuDismissed(false);
+          setHistoryIndex(-1);
           setDraft(val);
         }}
         onSubmit={handleSubmit}
         onStopSession={onStopSession}
         onTriggerSlash={() => {
           setMenuDismissed(false);
+          setHistoryIndex(-1);
           setDraft('/');
         }}
         onTriggerFile={() => {
           setMenuDismissed(false);
+          setHistoryIndex(-1);
           setDraft((prev) => (prev && !prev.endsWith(' ') ? `${prev} @` : `${prev}@`));
         }}
         onApplySlash={applySlashCommand}
@@ -667,6 +782,34 @@ export function ChatStreamPane({
               }
               return;
             }
+          }
+
+          if (key === 'ArrowUp' && promptHistory.length > 0) {
+            const selStart = e?.nativeEvent?.target?.selectionStart;
+            if (historyIndex !== -1 || draft === '' || selStart === 0) {
+              e.preventDefault?.();
+              if (historyIndex === -1) {
+                savedDraftRef.current = draft;
+              }
+              const nextIdx =
+                historyIndex === -1 ? promptHistory.length - 1 : Math.max(0, historyIndex - 1);
+              setHistoryIndex(nextIdx);
+              setDraft(promptHistory[nextIdx] ?? '');
+              return;
+            }
+          }
+
+          if (key === 'ArrowDown' && historyIndex !== -1) {
+            e.preventDefault?.();
+            if (historyIndex >= promptHistory.length - 1) {
+              setHistoryIndex(-1);
+              setDraft(savedDraftRef.current);
+            } else {
+              const nextIdx = historyIndex + 1;
+              setHistoryIndex(nextIdx);
+              setDraft(promptHistory[nextIdx] ?? '');
+            }
+            return;
           }
 
           if (key === 'Enter' && !e?.nativeEvent?.shiftKey) {
@@ -738,4 +881,16 @@ const styles = StyleSheet.create({
   responseText: { fontSize: 14, lineHeight: 21 },
   errorBox: { padding: 10, borderRadius: 10 },
   answerCopyBtn: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, borderWidth: 1 },
+  scrollBtnDock: {
+    position: 'absolute',
+    right: 18,
+    bottom: 168,
+    zIndex: 10,
+  },
+  scrollBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
 });

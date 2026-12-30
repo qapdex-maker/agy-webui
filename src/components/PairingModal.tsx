@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { bridgeApi } from '../api';
+import { UI_STRINGS, type UiLang } from '../i18n';
 import type { StudioTheme } from '../theme';
 import type { PairingInfo } from '../types';
 
 interface PairingModalProps {
   visible: boolean;
   theme: StudioTheme;
+  lang: UiLang;
   onClose: () => void;
 }
 
-export function PairingModal({ visible, theme, onClose }: PairingModalProps) {
+export function PairingModal({ visible, theme, lang, onClose }: PairingModalProps) {
+  const t = UI_STRINGS[lang];
   const [info, setInfo] = useState<PairingInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -25,9 +28,9 @@ export function PairingModal({ visible, theme, onClose }: PairingModalProps) {
         setError(null);
       })
       .catch((err) => {
-        setError(err instanceof Error ? err.message : 'Pairing-Daten nicht verfügbar');
+        setError(err instanceof Error ? err.message : t.pairingUnavailable);
       });
-  }, [visible]);
+  }, [visible, t.pairingUnavailable]);
 
   const handleCopy = async (text: string) => {
     if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -42,7 +45,7 @@ export function PairingModal({ visible, theme, onClose }: PairingModalProps) {
       <View style={styles.backdrop}>
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <View style={styles.header}>
-            <Text style={[styles.title, { color: theme.text }]}>Verbinden & LAN-QR</Text>
+            <Text style={[styles.title, { color: theme.text }]}>{t.pairingTitle}</Text>
             <Pressable onPress={onClose} style={[styles.closeBtn, { backgroundColor: theme.surfaceHigh }]}>
               <Text style={{ color: theme.text, fontWeight: '700' }}>✕</Text>
             </Pressable>
@@ -55,8 +58,8 @@ export function PairingModal({ visible, theme, onClose }: PairingModalProps) {
               <View style={[styles.statusPill, { backgroundColor: info.lanEnabled ? theme.tealSoft : theme.amberSoft }]}>
                 <Text style={{ color: info.lanEnabled ? theme.teal : theme.amber, fontSize: 11, fontWeight: '700' }}>
                   {info.lanEnabled
-                    ? `LAN aktiv (${info.lanIp}:${info.port})`
-                    : 'Nur Localhost (starte mit `agy-webui --lan` für WLAN-Zugriff)'}
+                    ? t.lanActive(info.lanIp ?? '0.0.0.0', info.port)
+                    : t.localhostOnly}
                 </Text>
               </View>
 
@@ -72,7 +75,7 @@ export function PairingModal({ visible, theme, onClose }: PairingModalProps) {
 
               <View style={[styles.urlBox, { backgroundColor: theme.surfaceLow, borderColor: theme.border }]}>
                 <Text style={{ color: theme.textMuted, fontSize: 10, fontWeight: '700' }}>
-                  ZIEL-URL (MIT TOKEN)
+                  {t.targetUrlLabel}
                 </Text>
                 <Text selectable numberOfLines={2} style={{ color: theme.text, fontSize: 11, fontFamily: theme.monoFont }}>
                   {info.qrTarget}
@@ -84,12 +87,12 @@ export function PairingModal({ visible, theme, onClose }: PairingModalProps) {
                 style={[styles.copyBtn, { backgroundColor: theme.primary }]}
               >
                 <Text style={{ color: theme.onPrimary, fontSize: 12, fontWeight: '700' }}>
-                  {copied ? 'Kopiert ✓' : 'URL kopieren'}
+                  {copied ? t.copied : t.copyUrl}
                 </Text>
               </Pressable>
             </View>
           ) : (
-            <Text style={{ color: theme.textMuted, fontSize: 12 }}>Erzeuge QR-Code…</Text>
+            <Text style={{ color: theme.textMuted, fontSize: 12 }}>{t.generatingQr}</Text>
           )}
         </View>
       </View>

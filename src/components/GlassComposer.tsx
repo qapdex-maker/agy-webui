@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { UI_STRINGS, type UiLang } from '../i18n';
 import type { StudioTheme } from '../theme';
 import type { FileSearchMatch, SlashCommandInfo } from '../types';
 import { GlassDiv, useGlassStudioStyles } from './glass';
 
 export interface GlassComposerProps {
   theme: StudioTheme;
+  lang: UiLang;
   draft: string;
   onChangeDraft: (val: string) => void;
   onSubmit: () => void;
@@ -29,6 +31,7 @@ export interface GlassComposerProps {
 
 export function GlassComposer({
   theme,
+  lang,
   draft,
   onChangeDraft,
   onSubmit,
@@ -51,6 +54,7 @@ export function GlassComposer({
 }: GlassComposerProps) {
   useGlassStudioStyles();
   const [focused, setFocused] = useState(false);
+  const t = UI_STRINGS[lang];
 
   const isWeb = Platform.OS === 'web';
   const isBusy = isRunning || sending;
@@ -153,7 +157,7 @@ export function GlassComposer({
           }
         >
           <Text style={[styles.popoverTitle, { color: theme.textMuted }]}>
-            {activeTrigger.type === 'slash' ? 'SLASH COMMANDS (/)' : 'DATEIEN & ORDNER (@)'}
+            {activeTrigger.type === 'slash' ? t.slashTitle : t.filesTitle}
           </Text>
           <ScrollView style={styles.popoverScroll} keyboardShouldPersistTaps="handled">
             {activeTrigger.type === 'slash'
@@ -290,7 +294,7 @@ export function GlassComposer({
                     ]}
                   >
                     <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '700' }}>
-                      / Commands
+                      {t.cmdTrigger}
                     </Text>
                   </Pressable>
                 </GlassDiv>
@@ -310,14 +314,14 @@ export function GlassComposer({
                     ]}
                   >
                     <Text style={{ color: theme.teal, fontSize: 11, fontWeight: '700' }}>
-                      @ Datei
+                      {t.fileTrigger}
                     </Text>
                   </Pressable>
                 </GlassDiv>
               </View>
 
               <Text style={[styles.hintText, { color: theme.textMuted }]}>
-                {focused ? 'Enter ↵ • Shift+Enter Umbruch' : modelLabel}
+                {focused ? t.composerHintFocused : modelLabel}
               </Text>
             </View>
 
@@ -328,7 +332,7 @@ export function GlassComposer({
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
                 multiline
-                placeholder={`Schreib an ${modelLabel} (/ für Commands, @ für Dateien)…`}
+                placeholder={t.composerPh(modelLabel)}
                 placeholderTextColor={theme.textMuted}
                 style={[
                   styles.input,
@@ -361,10 +365,10 @@ export function GlassComposer({
                 />
                 <Text numberOfLines={1} style={[styles.tokenFoot, { color: theme.textMuted }]}>
                   {isBusy
-                    ? 'Streaming aktiv…'
+                    ? t.streamingActive
                     : tokenTotal
-                      ? `${tokenTotal.toLocaleString('de-DE')} Tokens`
-                      : 'NDJSON-Pipe bereit'}
+                      ? `${tokenTotal.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US')} ${t.tokensSuffix}`
+                      : t.pipeReady}
                 </Text>
               </View>
 
@@ -386,7 +390,7 @@ export function GlassComposer({
                       ]}
                     >
                       <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 12 }}>
-                        ■ Stopp
+                        {t.stopBtn}
                       </Text>
                     </Pressable>
                   </GlassDiv>
@@ -423,7 +427,7 @@ export function GlassComposer({
                         { color: canSend ? theme.onPrimary : theme.textMuted },
                       ]}
                     >
-                      {sending ? 'Läuft…' : 'Senden ↑'}
+                      {sending ? t.sendingBtn : t.sendBtn}
                     </Text>
                   </Pressable>
                 </GlassDiv>

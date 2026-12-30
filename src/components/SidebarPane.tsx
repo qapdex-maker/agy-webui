@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { UI_STRINGS, type UiLang } from '../i18n';
 import type { StudioTheme } from '../theme';
 import type { ConversationSummary, FileNode, HealthInfo, SessionDetail } from '../types';
 
 interface SidebarPaneProps {
   theme: StudioTheme;
+  lang: UiLang;
   health: HealthInfo | null;
   sessions: SessionDetail[];
   activeSessionId: string | null;
@@ -22,16 +24,17 @@ interface SidebarPaneProps {
 
 type SidebarTab = 'history' | 'files';
 
-function formatRelativeTime(iso: string): string {
+function formatRelativeTime(iso: string, lang: UiLang): string {
   if (!iso) return '';
   const ts = Date.parse(iso);
   if (Number.isNaN(ts)) return '';
+  const t = UI_STRINGS[lang];
   const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
-  if (diffMin < 1) return 'gerade eben';
-  if (diffMin < 60) return `vor ${diffMin}m`;
+  if (diffMin < 1) return t.justNow;
+  if (diffMin < 60) return t.agoMin(diffMin);
   const diffH = Math.floor(diffMin / 60);
-  if (diffH < 24) return `vor ${diffH}h`;
-  return `vor ${Math.floor(diffH / 24)}d`;
+  if (diffH < 24) return t.agoHour(diffH);
+  return t.agoDay(Math.floor(diffH / 24));
 }
 
 function FileTreeItem({
@@ -103,6 +106,7 @@ function FileTreeItem({
 
 export function SidebarPane({
   theme,
+  lang,
   health,
   sessions,
   activeSessionId,
@@ -118,16 +122,17 @@ export function SidebarPane({
   onSelectFile,
 }: SidebarPaneProps) {
   const [tab, setTab] = useState<SidebarTab>('history');
+  const t = UI_STRINGS[lang];
 
   return (
     <View style={[styles.container, { backgroundColor: theme.surfaceLow, borderRightColor: theme.border }]}>
       <View style={[styles.sectionHeader, { borderBottomColor: theme.border }]}>
-        <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>MISSION CONTROL</Text>
+        <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>{t.missionControl}</Text>
         <Pressable
           onPress={onNewSession}
           style={[styles.newBtn, { backgroundColor: theme.primary }]}
         >
-          <Text style={[styles.newBtnText, { color: theme.onPrimary }]}>+ Neu</Text>
+          <Text style={[styles.newBtnText, { color: theme.onPrimary }]}>{t.newBtn}</Text>
         </Pressable>
       </View>
 
@@ -143,7 +148,7 @@ export function SidebarPane({
           )}
           <View style={[styles.badge, { backgroundColor: theme.tealSoft }]}>
             <Text style={[styles.badgeText, { color: theme.teal }]}>
-              {health?.changedFiles ?? 0} Änderungen
+              {health?.changedFiles ?? 0} {t.changes}
             </Text>
           </View>
         </View>
@@ -165,7 +170,7 @@ export function SidebarPane({
               ]}
             >
               <Text style={[styles.tabText, { color: active ? theme.primary : theme.textMuted }]}>
-                {item === 'history' ? `Verlauf (${conversations.length})` : 'Dateien'}
+                {item === 'history' ? `${t.historyTab} (${conversations.length})` : t.filesTab}
               </Text>
             </Pressable>
           );
@@ -176,7 +181,7 @@ export function SidebarPane({
         <ScrollView style={styles.treeScroll} showsVerticalScrollIndicator={false}>
           {sessions.length > 0 && (
             <View style={styles.groupBlock}>
-              <Text style={[styles.subHeading, { color: theme.textMuted }]}>AKTIVE SESSIONS</Text>
+              <Text style={[styles.subHeading, { color: theme.textMuted }]}>{t.activeSessions}</Text>
               <View style={styles.sessionList}>
                 {sessions.map((s) => {
                   const active = s.id === activeSessionId;
@@ -220,12 +225,12 @@ export function SidebarPane({
             </View>
           )}
 
-          <Text style={[styles.subHeading, { color: theme.textMuted }]}>KONVERSATIONEN (RESUME)</Text>
+          <Text style={[styles.subHeading, { color: theme.textMuted }]}>{t.savedConversations}</Text>
           <View style={styles.searchWrap}>
             <TextInput
               value={conversationQuery}
               onChangeText={onChangeConversationQuery}
-              placeholder="Verlauf durchsuchen…"
+              placeholder={t.searchHistoryPh}
               placeholderTextColor={theme.textMuted}
               style={[
                 styles.searchInput,
@@ -237,7 +242,7 @@ export function SidebarPane({
           <View style={styles.sessionList}>
             {conversations.length === 0 ? (
               <Text style={[styles.emptyHint, { color: theme.textMuted }]}>
-                Keine gespeicherten Konversationen gefunden.
+                {t.noMatches}
               </Text>
             ) : (
               conversations.map((conv) => {
@@ -275,7 +280,7 @@ export function SidebarPane({
                       )}
                     </View>
                     <Text numberOfLines={1} style={[styles.sessionMeta, { color: theme.textMuted }]}>
-                      {formatRelativeTime(conv.updatedAt)}
+                      {formatRelativeTime(conv.updatedAt, lang)}
                       {conv.stepCount ? ` • ${conv.stepCount} Steps` : ''}
                     </Text>
                   </Pressable>

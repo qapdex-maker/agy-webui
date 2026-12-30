@@ -557,7 +557,21 @@
         <div class="release-list">
           <article class="release-card featured">
             <div class="release-head">
-              <span class="pill new" data-i18n="rel0Badge">NEU • STUDIO UPGRADE</span>
+              <span class="pill new" data-i18n="rel00Badge">NEU • UX &amp; I18N</span>
+              <span class="release-date">2026-12-30</span>
+            </div>
+            <h3 data-i18n="rel00Title">In-App DE/EN-Toggle, Smart Auto-Scroll &amp; Prompt-Historie</h3>
+            <p data-i18n="rel00Desc">Die WebUI spricht jetzt direkt Deutsch und Englisch, hält beim Lesen ruhig die Scroll-Position und merkt sich gesendete Prompts.</p>
+            <ul data-i18n-html="rel00List">
+              <li><strong>DE / EN-Umschalter in der Topbar (<code>i18n.ts</code>):</strong> Persistiert in <code>localStorage</code> (<code>agy_webui_lang</code>) für Topbar, Sidebar, Stream, Glass-Composer, Codeblock-Copy, EXPO-Inspektor und LAN-Modal.</li>
+              <li><strong>Smart Auto-Scroll:</strong> Folgt Live-Streams automatisch und pausiert beim Hochscrollen mit schwebendem Glass-Button <code>↓ Nach unten</code>.</li>
+              <li><strong>Prompt-Historie (<code>↑</code> / <code>↓</code>):</strong> Speichert bis zu 50 Prompts lokal und stellt ungesendete Entwürfe beim Zurückblättern wieder her.</li>
+            </ul>
+          </article>
+
+          <article class="release-card">
+            <div class="release-head">
+              <span class="pill" data-i18n="rel0Badge">GLASS STUDIO</span>
               <span class="release-date">2026-12-26</span>
             </div>
             <h3 data-i18n="rel0Title">Studio-weites Glass-Design, Markdown-Rendering &amp; Codeblock-Copy</h3>
@@ -842,7 +856,11 @@
         statSecVal: 'Einmal-Token + Pfadschutz',
         newTitle: '★ Neu & Aktuelle Features',
         newIntro: 'Hier dokumentieren wir fortlaufend alle neuen Funktionen und Releases von agy-webui.',
-        rel0Badge: 'NEU • STUDIO UPGRADE',
+        rel00Badge: 'NEU • UX & I18N',
+        rel00Title: 'In-App DE/EN-Toggle, Smart Auto-Scroll & Prompt-Historie',
+        rel00Desc: 'Die WebUI spricht jetzt direkt Deutsch und Englisch, hält beim Lesen ruhig die Scroll-Position und merkt sich gesendete Prompts.',
+        rel00List: '<li><strong>DE / EN-Umschalter in der Topbar (<code>i18n.ts</code>):</strong> Persistiert in <code>localStorage</code> (<code>agy_webui_lang</code>) für Topbar, Sidebar, Stream, Glass-Composer, Codeblock-Copy, EXPO-Inspektor und LAN-Modal.</li><li><strong>Smart Auto-Scroll:</strong> Folgt Live-Streams automatisch und pausiert beim Hochscrollen mit schwebendem Glass-Button <code>↓ Nach unten</code>.</li><li><strong>Prompt-Historie (<code>↑</code> / <code>↓</code>):</strong> Speichert bis zu 50 Prompts lokal und stellt ungesendete Entwürfe beim Zurückblättern wieder her.</li>',
+        rel0Badge: 'GLASS STUDIO',
         rel0Title: 'Studio-weites Glass-Design, Markdown-Rendering & Codeblock-Copy',
         rel0Desc: 'Der Glassmorphism-Look gilt jetzt für das gesamte Studio — kombiniert mit einem eigenen Markdown-Renderer inklusive Copy-Buttons und Inline-Mermaid.',
         rel0List: '<li><strong>Shared Glass System (<code>glass.tsx</code>):</strong> Einheitliche CSS-Primitiven &amp; Keyframes für Topbar (<code>blur(22px)</code>), pulsierenden Logo-Orb, Control-Bar, Hero-Card, Turn-Cards &amp; Tool-Pills (Hell/Dunkel + <code>prefers-reduced-motion</code>).</li><li><strong>Markdown &amp; Codeblock-Copy (<code>MarkdownText.tsx</code>):</strong> Überschriften, Tabellen, Listen, Blockquotes, sichere Links, dunkle Glass-Codeblöcke mit Sprach-Badge + Copy-Button sowie inline gerenderte <code>mermaid</code>-Blöcke.</li><li><strong>Aktive Tool-Pills &amp; Antworten:</strong> Pulsierender cyan/amber Rahmen mit Top-Sheen während <code>ACTIVE</code>, Copy-Button pro Antwort und dynamisches Modell-Label im Header.</li>',
@@ -953,7 +971,11 @@
         statSecVal: 'One-time Token + Path Guard',
         newTitle: '★ What’s New & Latest Features',
         newIntro: 'We continuously track new agy-webui capabilities and releases right here.',
-        rel0Badge: 'NEW • STUDIO UPGRADE',
+        rel00Badge: 'NEW • UX & I18N',
+        rel00Title: 'In-App DE/EN Toggle, Smart Auto-Scroll & Prompt History',
+        rel00Desc: 'The WebUI now switches live between German and English, respects your scroll position while reading, and recalls previous prompts.',
+        rel00List: '<li><strong>Top-Bar DE / EN Toggle (<code>i18n.ts</code>):</strong> Persisted in <code>localStorage</code> (<code>agy_webui_lang</code>) across top bar, sidebar, stream, Glass Composer, code copy, EXPO inspector, and LAN modal.</li><li><strong>Smart Auto-Scroll:</strong> Follows live streams automatically and pauses when you scroll up, revealing a floating glass <code>↓ Scroll to bottom</code> pill.</li><li><strong>Prompt History (<code>↑</code> / <code>↓</code>):</strong> Saves up to 50 prompts locally and restores unsent drafts when stepping back down.</li>',
+        rel0Badge: 'GLASS STUDIO',
         rel0Title: 'Studio-Wide Glass Design, Markdown Rendering & Code Block Copy',
         rel0Desc: 'The Glassmorphism look now spans the entire studio — paired with a zero-dependency Markdown renderer, copy buttons, and inline Mermaid diagrams.',
         rel0List: '<li><strong>Shared Glass System (<code>glass.tsx</code>):</strong> Unified CSS primitives &amp; keyframes across the top bar (<code>blur(22px)</code>), pulsing logo orb, control bar, hero card, turn cards &amp; tool pills (light/dark + <code>prefers-reduced-motion</code>).</li><li><strong>Markdown &amp; Code Block Copy (<code>MarkdownText.tsx</code>):</strong> Headings, tables, lists, blockquotes, safe links, frosted dark code blocks with language badges &amp; copy buttons, and inline <code>mermaid</code> rendering.</li><li><strong>Active Tool Pills &amp; Answers:</strong> Pulsing cyan/amber border with top sheen while <code>ACTIVE</code>, per-answer copy buttons, and dynamic model headers.</li>',

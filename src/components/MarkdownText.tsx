@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { UI_STRINGS, type UiLang } from '../i18n';
 import type { StudioTheme } from '../theme';
 import { copyTextSafely, GlassDiv } from './glass';
 import { MermaidDiagram } from './MermaidDiagram';
@@ -7,6 +8,7 @@ import { MermaidDiagram } from './MermaidDiagram';
 interface MarkdownTextProps {
   text: string;
   theme: StudioTheme;
+  lang?: UiLang;
 }
 
 type Block =
@@ -220,16 +222,19 @@ function renderInline(content: string, theme: StudioTheme, keyPrefix: string): R
 
 function CodeBlock({
   lang,
+  uiLang,
   content,
   theme,
 }: {
   lang: string;
+  uiLang: UiLang;
   content: string;
   theme: StudioTheme;
 }) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'unavailable' | 'failed'>('idle');
   const isWeb = Platform.OS === 'web';
   const themeKey = theme.isDark ? 'dark' : 'light';
+  const t = UI_STRINGS[uiLang];
 
   const handleCopy = async () => {
     const result = await copyTextSafely(content);
@@ -247,12 +252,12 @@ function CodeBlock({
 
   const copyLabel =
     copyState === 'copied'
-      ? 'Kopiert ✓'
+      ? t.copied
       : copyState === 'unavailable'
-        ? 'Kein Clipboard'
+        ? t.noClipboard
         : copyState === 'failed'
-          ? 'Fehler'
-          : 'Kopieren';
+          ? t.copyError
+          : t.copy;
 
   return (
     <GlassDiv
@@ -287,7 +292,7 @@ function CodeBlock({
   );
 }
 
-export function MarkdownText({ text, theme }: MarkdownTextProps) {
+export function MarkdownText({ text, theme, lang = 'de' }: MarkdownTextProps) {
   const blocks = useMemo(() => parseBlocks(text), [text]);
 
   return (
@@ -296,7 +301,7 @@ export function MarkdownText({ text, theme }: MarkdownTextProps) {
         const key = `md-${idx}`;
         switch (block.type) {
           case 'code':
-            return <CodeBlock key={key} lang={block.lang} content={block.content} theme={theme} />;
+            return <CodeBlock key={key} lang={block.lang} uiLang={lang} content={block.content} theme={theme} />;
 
           case 'heading': {
             const fontSize = block.level === 1 ? 18 : block.level === 2 ? 16 : block.level === 3 ? 14.5 : 13.5;

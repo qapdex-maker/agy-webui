@@ -4,10 +4,12 @@ import { buildPreviewUrl } from '../api';
 import type { StudioTheme } from '../theme';
 import type { ArtifactGroup, ExpoTab, GitDiffResponse, SessionDetail } from '../types';
 import { AgentGraphPane } from './AgentGraphPane';
+import { UI_STRINGS, type UiLang } from '../i18n';
 import { MermaidDiagram } from './MermaidDiagram';
 
 interface ExpoPreviewPaneProps {
   theme: StudioTheme;
+  lang: UiLang;
   session: SessionDetail | null;
   activeTab: ExpoTab;
   onChangeTab: (tab: ExpoTab) => void;
@@ -116,6 +118,7 @@ function renderMarkdownBlocks(content: string, theme: StudioTheme) {
 
 export function ExpoPreviewPane({
   theme,
+  lang,
   session,
   activeTab,
   onChangeTab,
@@ -145,12 +148,13 @@ export function ExpoPreviewPane({
   const activeDiff = selectedTurnObj?.diffSnapshot ?? diffs;
   const combinedDiff = [activeDiff?.stagedDiff, activeDiff?.unstagedDiff].filter(Boolean).join('\n');
 
+  const t = UI_STRINGS[lang];
   const tabs: Array<{ id: ExpoTab; label: string }> = [
     { id: 'viewport', label: 'EXPO' },
     { id: 'diffs', label: `Diffs (${diffs?.files.length ?? 0})` },
     { id: 'artifacts', label: 'Artifacts' },
     { id: 'graph', label: 'Graph' },
-    { id: 'file', label: 'Datei' },
+    { id: 'file', label: t.fileTab },
   ];
 
   const resolvedIframeSrc = (() => {
@@ -198,8 +202,8 @@ export function ExpoPreviewPane({
             <TextInput
               value={urlDraft}
               onChangeText={setUrlDraft}
-              onSubmitEditing={() => onChangePreviewTarget(urlDraft.trim() || 'pilot-demo/index.html')}
-              placeholder="pilot-demo/index.html oder /preview/local/8081/"
+              onSubmitEditing={() => onChangePreviewTarget(urlDraft.trim() || 'webui/pilot-demo/index.html')}
+              placeholder="webui/pilot-demo/index.html oder /preview/local/8081/"
               placeholderTextColor={theme.textMuted}
               style={[
                 styles.urlInput,
